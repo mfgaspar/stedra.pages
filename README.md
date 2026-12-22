@@ -1,0 +1,41 @@
+# Stedra website
+
+This is the public-facing site and documentation for [Stedra](https://github.com/mfgaspar/stedra), not the Stedra application. The published site uses static HTML, CSS, local fonts, and JavaScript for clipboard and documentation search. It does not need a backend, API, or analytics service.
+
+## Preview
+
+```sh
+git clone --depth 1 https://github.com/mfgaspar/stedra.git .upstream
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/build_pages.py --base-url https://example.github.io/stedra/ \
+  --output _site --docs-source .upstream --docs-ref "$(git -C .upstream rev-parse HEAD)"
+python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
+```
+
+Open [localhost:8000](http://127.0.0.1:8000/). After building into `_site`, you can also open `_site/index.html` in a browser directly; links and search work in the file preview. Use a new output directory when rebuilding. The product screenshots use seeded demo data, not a live service. The brand assets, fonts, and screenshots were sourced from the Stedra project; font licenses are in `assets/`.
+
+## Publish on GitHub Pages
+
+1. Push this site to the `main` branch of a GitHub repository for the website.
+2. In **Settings → Pages**, choose **GitHub Actions** as the publishing source. Run **Deploy Stedra website** in **Actions** if the initial push occurred before Pages was enabled.
+3. Use the URL from the deployment. The workflow takes the actual Pages base URL, including a project path or custom domain, and uses it for the canonical URL, social preview, and sitemap.
+
+## Maintaining the docs
+
+Edit the corresponding Markdown in the [Stedra project](https://github.com/mfgaspar/stedra), not the generated site. The Pages workflow pulls public `main` on each deploy and refreshes it weekly. Imported guides link to the source revision used to build them. You can point `--docs-source` and `--docs-ref` at a local Stedra checkout and commit to preview changes before pushing; its source links on GitHub will work after that commit is published. The [coding agent setup](docs/coding-agents.md) and [troubleshooting](docs/troubleshooting.md) guides are maintained with the website.
+
+The site publishes an explicit catalogue of guides, their screenshots, and the OpenAPI definition. The **All / App (UI) / CLI** choice filters the catalogue, search, sidebar, and explicitly labeled sections of shared guides. Shared material and directly linked topics stay available. The choice follows doc links in both file previews and GitHub Pages; on GitHub Pages it is also remembered for future visits. Keep guide audiences and section labels in `scripts/build_docs.py`, and leave any common prerequisite or mixed content marked Shared. Without JavaScript, the complete documentation is still visible and all links work. Search loads a static section index in the browser without sending queries to an external service. Mermaid diagram source is included with a link to the rendered diagram on GitHub.
+
+The docs home leads with starting points for the App, CLI, and workflow configuration. Each guide can search the whole collection and has a collapsible **On this page** outline. **Browse guides** stays within reach on desktop and folds above the guide on small screens.
+
+### Documentation screenshots
+
+Embed a public demo image only when it clarifies a step. Keep additional walkthrough screenshots as optional links. Add inline selections, captions, and placements in `scripts/build_docs.py`. Each figure has a concise alternative description, a caption that explains what to look for, and an **Open full size** link to the original. On the documentation site, the link opens an in-page viewer with a visible Close button; Escape and clicking the backdrop also dismiss it. Without JavaScript, the link opens the original image directly. The build makes responsive WebP variants for inline figures, reserves their aspect ratio, and lazy-loads them. The homepage screenshot is a copy of the upstream `docs/assets/stedra/project-queue.png`.
+
+## Search and AI discovery
+
+- The product description and all guides are readable in plain HTML. Search engines do not need to run JavaScript to see the content. The build gives each page an absolute canonical URL, descriptive metadata and social tags, and adds it to the XML sitemap. The homepage also has Schema.org software data.
+- After launch, submit `<site URL>/sitemap.xml` in [Google Search Console](https://search.google.com/search-console/) and check the home page with URL Inspection. Google’s [AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) recommends the same fundamentals as Search. Neither indexing nor inclusion in AI answers is guaranteed.
+- `llms.txt` is an [optional documentation index](https://llmstxt.org/), not a ranking control or a crawler directive. The build adds absolute links to the same guides and OpenAPI definition as the site.
+- On a host-root deployment, the build publishes `robots.txt` with the sitemap URL and no crawl exclusions. On a project URL such as `owner.github.io/stedra/`, [robots rules are controlled at `owner.github.io/robots.txt`](https://developers.google.com/search/docs/crawling/docs/robots-txt/create-robots-txt), not inside the project path. [OpenAI documents separate controls](https://developers.openai.com/api/docs/bots) for `OAI-SearchBot` (search) and `GPTBot` (model training).

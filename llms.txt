@@ -1,0 +1,11 @@
+# Stedra
+
+> Stedra turns feature and bug requests into reviewable workflows executed by a configured coding agent. It tracks step activity, reported usage, and changed files.
+
+`sted` is the Stedra command-line tool. The web and desktop apps connect to a Stedra server to manage projects, follow runs, inspect changes, and act on review gates. Workflows can use Claude Code, GitHub Copilot, Cursor, OpenAI Codex, or Google Antigravity.
+
+Intention Foundation is a separate conversation for developing project guidance under `.intention/`. Feature delivery can use committed guidance. Each feature uses its own Git branch and worktree. Stedra does not replace code review, CI, or release approval.
+
+## Source
+
+- [Project repository](https://github.com/mfgaspar/stedra): Source code and original documentation.

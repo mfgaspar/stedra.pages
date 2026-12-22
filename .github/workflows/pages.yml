@@ -1,0 +1,71 @@
+name: Deploy Stedra website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "15 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: mfgaspar/stedra
+          ref: main
+          path: .upstream
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README.md
+            /app/dev/README.md
+            /docs/*.md
+            /docs/openapi.json
+            /docs/assets/stedra/
+            /src/*/runner/questionnaire.py
+      - id: pages
+        uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install docs renderer
+        run: python -m pip install -r requirements.txt
+      - name: Test docs renderer
+        run: python -m unittest discover -s tests
+      - name: Build the site and documentation
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python scripts/build_pages.py --base-url "$PAGES_BASE_URL" --output _site \
+            --docs-source .upstream --docs-ref "$(git -C .upstream rev-parse HEAD)"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
