@@ -20,6 +20,7 @@ REPO = "https://github.com/mfgaspar/stedra"
 SCREENSHOT_DIR = "docs/assets/stedra"
 Audience = Literal["shared", "app", "cli"]
 AUDIENCE_LABELS = {"shared": "Shared", "app": "App (UI)", "cli": "CLI"}
+OPERATING_SYSTEMS = {"windows", "macos", "linux"}
 
 
 @dataclass(frozen=True)
@@ -223,30 +224,81 @@ def remove_workflow_outline(tokens: list[Token]) -> list[Token]:
     return tokens
 
 
+def prepare_os_markers(tokens: list[Token], source: str) -> list[Token]:
+    active = False
+
+    def inspect(token: Token) -> None:
+        nonlocal active
+        if token.type == "html_block":
+            content = token.content.strip()
+            if re.search(r"<!--\s*/?docs-os\b", content):
+                opening = re.fullmatch(r"<!--\s*docs-os:([^<>]+?)\s*-->", content)
+                closing = re.fullmatch(r"<!--\s*/docs-os\s*-->", content)
+                if opening:
+                    if active:
+                        raise ValueError(f"{source}: nested docs-os markers are not allowed")
+                    systems = [value.strip() for value in opening.group(1).split(",")]
+                    if (
+                        not systems
+                        or any(system not in OPERATING_SYSTEMS for system in systems)
+                        or len(set(systems)) != len(systems)
+                    ):
+                        raise ValueError(f"{source}: invalid docs-os identifier: {content}")
+                    token.type = "docs_os_open"
+                    token.meta["operating_systems"] = systems
+                    active = True
+                elif closing:
+                    if not active:
+                        raise ValueError(f"{source}: unmatched docs-os closing marker")
+                    token.type = "docs_os_close"
+                    active = False
+                else:
+                    raise ValueError(f"{source}: malformed docs-os marker: {content}")
+        elif token.type == "html_inline" and re.search(r"<!--\s*/?docs-os\b", token.content):
+            raise ValueError(f"{source}: docs-os markers must occupy their own Markdown block")
+        for child in token.children or []:
+            inspect(child)
+
+    for token in tokens:
+        inspect(token)
+    if active:
+        raise ValueError(f"{source}: unclosed docs-os marker")
+    return tokens
+
+
 def render_guide(
     markdown: str, guide: Guide, routes: dict[str, str], assets: dict[str, str], ref: str,
     *, pictures: dict[str, Picture] | None = None,
-) -> tuple[str, list[Heading], list[dict[str, str]]]:
+) -> tuple[str, list[Heading], list[dict[str, object]]]:
     md = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
     md.renderer.rules["html_block"] = md.renderer.rules["html_inline"] = lambda *_: ""
     md.renderer.rules["table_open"] = lambda *_: '<div class="docs-table" tabindex="0"><table>\n'
     md.renderer.rules["table_close"] = lambda *_: "</table></div>\n"
-    tokens = md.parse(markdown)
+    tokens = prepare_os_markers(md.parse(markdown), guide.source)
     if guide.slug == "workflow-reference":
         tokens = remove_workflow_outline(tokens)
     ids: set[str] = set()
     headings: list[Heading] = []
-    sections: list[dict[str, str]] = []
+    sections: list[dict[str, object]] = []
     page_url = relative_url("docs/", guide.route)
     intro = {"title": guide.title, "heading": "", "url": page_url, "audience": guide.audience}
     section = intro
-    text: list[str] = []
+    shared_text: list[str] = []
+    os_text: dict[str, list[str]] = {}
+    active_os: tuple[str, ...] | None = None
     removed_title: int | None = None
     extra: dict[int, list[Token]] = {}
     placements = GUIDE_SCREENSHOTS.get(guide.slug, {}).copy() if pictures is not None else {}
     audience_overrides = SECTION_AUDIENCES.get(guide.slug, {})
     audience_stack: list[tuple[int, Audience]] = []
     scoped_section = False
+
+    def add_search_text(value: str) -> None:
+        if active_os is None:
+            shared_text.append(value)
+            return
+        for system in active_os:
+            os_text.setdefault(system, []).append(value)
 
     def add_markup(before: int, html: str) -> None:
         token = Token("docs_markup", "", 0)
@@ -262,13 +314,18 @@ def render_guide(
             raise ValueError(f"{guide.source}: screenshot not found: {path}")
         details = SCREENSHOTS[name]
         add_markup(before, screenshot_figure(guide.route, pictures[path], details))
-        text.append(details.caption)
+        add_search_text(details.caption)
 
     def finish_section() -> None:
-        body = " ".join(" ".join(text).split())
+        body = " ".join(" ".join(shared_text).split())
+        by_os = {
+            system: " ".join(" ".join(content).split())
+            for system, content in os_text.items()
+        }
         if body or section is not intro:
-            sections.append({**section, "text": body})
-        text.clear()
+            sections.append({**section, "text": body, "os_text": by_os})
+        shared_text.clear()
+        os_text.clear()
 
     def rewrite_links(children: list[Token]) -> None:
         for child in children:
@@ -303,7 +360,18 @@ def render_guide(
                 rewrite_links(child.children)
 
     for i, token in enumerate(tokens):
-        if token.type == "heading_open" and token.level == 0:
+        if token.type == "docs_os_open":
+            active_os = tuple(token.meta["operating_systems"])
+            systems = " ".join(active_os)
+            add_markup(i, f'<div data-doc-os="{systems}">\n')
+            token.type = "docs_markup"
+            token.content = ""
+        elif token.type == "docs_os_close":
+            add_markup(i, "</div>\n")
+            active_os = None
+            token.type = "docs_markup"
+            token.content = ""
+        elif token.type == "heading_open" and token.level == 0:
             level = int(token.tag[1])
             label = inline_text(tokens[i + 1].children or []).strip()
             slug = "".join(
@@ -345,7 +413,7 @@ def render_guide(
             children = token.children or []
             rewrite_links(children)
             if i != (removed_title + 1 if removed_title is not None else -1):
-                text.append(inline_text(children))
+                add_search_text(inline_text(children))
             if (len(children) == 1 and children[0].type == "image" and
                     tokens[i - 1].type == "paragraph_open" and tokens[i + 1].type == "paragraph_close"):
                 image = children[0]
@@ -362,9 +430,9 @@ def render_guide(
                         tokens[i - 1].hidden = tokens[i + 1].hidden = True
                         token.type = "docs_markup"
                         token.content = screenshot_figure(guide.route, picture, details, inline_text(children))
-                        text.append(details.caption)
+                        add_search_text(details.caption)
         elif token.type in {"fence", "code_block"}:
-            text.append(token.content)
+            add_search_text(token.content)
             if token.info.strip() == "mermaid":
                 anchor = f"#{quote(headings[-1].id)}" if headings else ""
                 link = escape(source_url(guide.source, ref) + anchor)

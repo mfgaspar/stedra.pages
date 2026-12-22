@@ -41,6 +41,56 @@ sted init
         self.assertEqual(sections[0]["url"], "install/index.html#quick-start")
         self.assertIn("Copilot", sections[0]["text"])
 
+    def test_os_markers_render_scopes_and_search_text(self):
+        guide = Guide("Getting started", "install", "README.md", "Install", "Install Stedra.")
+        rendered, _, sections = render_guide(
+            """# Install
+
+## Setup
+
+Shared prerequisite.
+
+<!-- docs-os:windows -->
+
+Windows setup command.
+
+<!-- /docs-os -->
+
+<!-- docs-os:macos,linux -->
+
+Unix setup command.
+
+<!-- /docs-os -->
+""",
+            guide, {}, {}, "main",
+        )
+
+        self.assertIn('<div data-doc-os="windows">', rendered)
+        self.assertIn('<div data-doc-os="macos linux">', rendered)
+        self.assertNotIn("<!-- docs-os:", rendered)
+        self.assertNotIn('data-doc-os="windows" hidden', rendered)
+        self.assertIn("Shared prerequisite.", sections[0]["text"])
+        self.assertNotIn("Windows setup command.", sections[0]["text"])
+        self.assertEqual(sections[0]["os_text"], {
+            "windows": "Windows setup command.",
+            "macos": "Unix setup command.",
+            "linux": "Unix setup command.",
+        })
+
+    def test_os_markers_reject_invalid_blocks(self):
+        guide = Guide("Getting started", "install", "README.md", "Install", "Install Stedra.")
+        invalid_markdown = (
+            "<!-- docs-os:plan9 -->\n\nUnknown.\n\n<!-- /docs-os -->",
+            "<!-- docs-os:windows -->\n\n<!-- docs-os:linux -->\n\nNested.\n\n<!-- /docs-os -->",
+            "<!-- docs-os:windows -->\n\nUnclosed.",
+            "<!-- /docs-os -->\n\nUnmatched close.",
+        )
+
+        for markdown in invalid_markdown:
+            with self.subTest(markdown=markdown):
+                with self.assertRaisesRegex(ValueError, "docs-os"):
+                    render_guide(markdown, guide, {}, {}, "main")
+
     def test_asset_links_are_copied_locally_and_images_have_alt_text(self):
         guide = Guide("Reference", "api", "docs/api.md", "HTTP API", "API endpoints.")
         rendered, _, sections = render_guide(

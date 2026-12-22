@@ -1,4 +1,4 @@
-name: Deploy Stedra website
+name: Build Stedra website
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: website-build
   cancel-in-progress: false
 
 jobs:
@@ -19,7 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
@@ -36,8 +35,6 @@ jobs:
             /docs/openapi.json
             /docs/assets/stedra/
             /src/*/runner/questionnaire.py
-      - id: pages
-        uses: actions/configure-pages@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -47,25 +44,10 @@ jobs:
       - name: Test docs renderer
         run: python -m unittest discover -s tests
       - name: Build the site and documentation
-        env:
-          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          python scripts/build_pages.py --base-url "$PAGES_BASE_URL" --output _site \
+          python scripts/build_pages.py --base-url https://mfgaspar.github.io/stedra/ --output _site \
             --docs-source .upstream --docs-ref "$(git -C .upstream rev-parse HEAD)"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
+          name: stedra-site
           path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
