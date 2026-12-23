@@ -139,14 +139,35 @@ Unix setup command.
         self.assertIn("<figcaption>Architecture</figcaption>", rendered)
         self.assertNotIn("View the rendered diagram on GitHub", rendered)
 
-    def test_unselected_mermaid_diagrams_keep_the_github_fallback(self):
+    def test_mermaid_diagrams_render_in_guides_without_special_configuration(self):
         guide = Guide("Operations", "secure-environment", "docs/secure-environment.md", "Secure environment", "Security.")
-        rendered, _, _ = render_guide(
-            "# Security\n\n## Network\n\n```mermaid\nflowchart LR\n  A --> B\n```\n",
-            guide, {}, {}, "release-1",
-        )
-        self.assertIn('<pre><code class="language-mermaid">', rendered)
-        self.assertIn("View the rendered diagram on GitHub", rendered)
+        diagram = "flowchart LR\n  A --> B\n"
+
+        def render_svg(command, **_kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>', encoding="utf-8")
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            with patch("scripts.build_docs.subprocess.run", side_effect=render_svg):
+                diagrams = render_mermaid_diagrams(f"## Architecture overview\n\n```mermaid\n{diagram}```\n", guide, output)
+
+            self.assertIn(diagram, diagrams)
+            asset, alt, caption = diagrams[diagram]
+            self.assertEqual(alt, "Architecture overview diagram")
+            self.assertEqual(caption, "Architecture overview")
+            self.assertTrue((output / "docs" / "assets" / "diagrams" / Path(asset).name).is_file())
+
+            rendered, _, _ = render_guide(
+                f"# Security\n\n## Architecture overview\n\n```mermaid\n{diagram}```\n",
+                guide, {}, {}, "release-1", diagrams=diagrams,
+            )
+
+        self.assertIn('<figure class="docs-diagram">', rendered)
+        self.assertIn('<img src="../assets/diagrams/secure-environment-', rendered)
+        self.assertNotIn('<pre><code class="language-mermaid">', rendered)
+        self.assertNotIn("View the rendered diagram on GitHub", rendered)
 
     def test_sidebar_and_catalogue_link_to_files_even_from_docs_home(self):
         for cards in (False, True):

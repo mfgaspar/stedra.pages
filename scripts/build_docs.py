@@ -24,7 +24,6 @@ SCREENSHOT_DIR = "docs/assets/stedra"
 Audience = Literal["shared", "app", "cli"]
 AUDIENCE_LABELS = {"shared": "Shared", "app": "App (UI)", "cli": "CLI"}
 OPERATING_SYSTEMS = {"windows", "macos", "linux"}
-MERMAID_RENDER_GUIDES = {"app", "software-factory"}
 MERMAID_ALT_TEXT = {
     ("app", "How the app connects"): (
         "Web and Electron clients connect to the Stedra server, which works with project "
@@ -239,9 +238,6 @@ def inline_text(tokens: list[Token]) -> str:
 
 
 def render_mermaid_diagrams(markdown: str, guide: Guide, output: Path) -> dict[str, tuple[str, str, str]]:
-    if guide.slug not in MERMAID_RENDER_GUIDES:
-        return {}
-
     tokens = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"]).parse(markdown)
     diagrams = {}
     heading = guide.title

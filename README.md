@@ -17,7 +17,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 The build requires Node.js 22 and Python 3.12. `npm ci` installs the pinned Mermaid renderer; the Puppeteer command downloads its headless browser.
 
-Open [localhost:8000](http://127.0.0.1:8000/). After building into `_site`, you can also open `_site/index.html` in a browser directly; links and search work in the file preview. Use a new output directory when rebuilding. Mermaid diagrams in the How Stedra works and Desktop and web app guides are rendered to local SVGs during the build; the published site does not load a diagram service at runtime. The product screenshots use seeded demo data, not a live service. The brand assets, fonts, and screenshots were sourced from the Stedra project; font licenses are in `assets/`.
+Open [localhost:8000](http://127.0.0.1:8000/). After building into `_site`, you can also open `_site/index.html` in a browser directly; links and search work in the file preview. Use a new output directory when rebuilding. Mermaid diagrams in documentation guides are rendered to local SVGs during the build; the published site does not load a diagram service at runtime. The product screenshots use seeded demo data, not a live service. The brand assets, fonts, and screenshots were sourced from the Stedra project; font licenses are in `assets/`.
 
 ## Publish on GitHub Pages
 
