@@ -52,7 +52,7 @@ class PagesTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
         scripts = set(re.findall(r'<script src="(?:\.|\$root)/([\w-]+\.js)"', pages))
-        self.assertEqual(scripts, {"site.js", "run-demo.js", "external-links.js"})
+        self.assertEqual(scripts, {"site.js", "run-demo.js", "motion.js", "external-links.js"})
         for script in scripts:
             self.assertIn(f'"{script}"', build)
 

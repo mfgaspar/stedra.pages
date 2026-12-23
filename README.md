@@ -39,6 +39,8 @@ Embed a public demo image only when it clarifies a step. Keep additional walkthr
 
 The homepage's example run (`run-demo.js`) lets visitors place gates and approve them. It is an illustration and does not contact a server; without JavaScript it shows a run paused at one gate. The vermilion `--decide` color marks places where a person decides, such as gates and the app section. Use ink for agent work and ordinary actions.
 
+`motion.js` reveals homepage content as it scrolls into view. Content is hidden beforehand only when the script runs and the visitor has not asked for reduced motion, so it is always readable otherwise. Hover effects are CSS only and never carry information.
+
 ## Search and AI discovery
 
 - The product description and all guides are readable in plain HTML. Search engines do not need to run JavaScript to see the content. The build gives each page an absolute canonical URL, descriptive metadata and social tags, and adds it to the XML sitemap. The homepage also has Schema.org software data.

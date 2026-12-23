@@ -41,7 +41,7 @@ def build(base_url: str, output: Path, docs_source: Path, docs_ref: str) -> None
     index = index.replace(URL_METADATA, metadata).replace('href="./_site/docs/', 'href="./docs/')
     (output / "index.html").write_text(index, encoding="utf-8")
     (output / ".nojekyll").touch()
-    for name in ("styles.css", "site.js", "run-demo.js", "external-links.js"):
+    for name in ("styles.css", "site.js", "run-demo.js", "motion.js", "external-links.js"):
         copy2(ROOT / name, output / name)
     copytree(ROOT / "assets", output / "assets")
 
