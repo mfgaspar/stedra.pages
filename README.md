@@ -1,6 +1,6 @@
 # Stedra website
 
-This is the public-facing site and documentation for [Stedra](https://github.com/mfgaspar/stedra), not the Stedra application. The published site uses static HTML, CSS, local fonts, and JavaScript for clipboard and documentation search. It does not need a backend, API, or analytics service.
+This is the public-facing site and documentation for [Stedra](https://github.com/mfgaspar/stedra), not the Stedra application. The published site uses static HTML, CSS, local fonts, and JavaScript for clipboard, documentation search, and the example run on the homepage. It does not need a backend, API, or analytics service.
 
 ## Preview
 
@@ -34,6 +34,10 @@ The docs home leads with starting points for the App, CLI, and workflow configur
 ### Documentation screenshots
 
 Embed a public demo image only when it clarifies a step. Keep additional walkthrough screenshots as optional links. Add inline selections, captions, and placements in `scripts/build_docs.py`. Each figure has a concise alternative description, a caption that explains what to look for, and an **Open full size** link to the original. On the documentation site, the link opens an in-page viewer with a visible Close button; Escape and clicking the backdrop also dismiss it. Without JavaScript, the link opens the original image directly. The build makes responsive WebP variants for inline figures, reserves their aspect ratio, and lazy-loads them. The homepage screenshot is a copy of the upstream `docs/assets/stedra/project-queue.png`.
+
+## Homepage design
+
+The homepage's example run (`run-demo.js`) lets visitors place gates and approve them. It is an illustration and does not contact a server; without JavaScript it shows a run paused at one gate. The vermilion `--decide` color marks places where a person decides, such as gates and the app section. Use ink for agent work and ordinary actions.
 
 ## Search and AI discovery
 

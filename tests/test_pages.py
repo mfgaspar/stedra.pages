@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 
@@ -43,6 +44,17 @@ class PagesTests(unittest.TestCase):
             '<button class="image-viewer-close" type="button" aria-label="Close full-size image">×</button>',
             homepage,
         )
+
+    def test_build_publishes_every_script_the_pages_load(self):
+        build = (ROOT / "scripts/build_pages.py").read_text(encoding="utf-8")
+        pages = (ROOT / "index.html").read_text(encoding="utf-8") + (
+            ROOT / "scripts/docs_page.html"
+        ).read_text(encoding="utf-8")
+
+        scripts = set(re.findall(r'<script src="(?:\.|\$root)/([\w-]+\.js)"', pages))
+        self.assertEqual(scripts, {"site.js", "run-demo.js", "external-links.js"})
+        for script in scripts:
+            self.assertIn(f'"{script}"', build)
 
     def test_quickstart_copy_buttons_show_accessible_icons(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")

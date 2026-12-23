@@ -617,7 +617,7 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         search = guide is None
         root = ".." if search else "../.."
         home = relative_url(route, "docs/")
-        breadcrumb = '<p class="eyebrow section-label">Stedra documentation</p>' if guide is None else (
+        breadcrumb = "" if guide is None else (
             f'<nav class="docs-crumb" aria-label="Breadcrumb"><a href="{home}">Docs</a>'
             f'<span aria-hidden="true">/</span><span>{escape(guide.group)}</span></nav>'
         )
