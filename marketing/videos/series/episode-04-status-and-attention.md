@@ -21,7 +21,7 @@ Viewers will distinguish visible queue statuses and action-needed signals from a
 
 An AI work queue is useful when it helps answer two practical questions: what is happening, and where might a person need to act? A status label is a starting point for investigation, not a verdict about whether the work is good.
 
-We will use “Add CSV export to reports” as a hypothetical example throughout this series. The production-readiness report did not verify this request as a real demo item. Any local seeded screen we show is demo or illustrative content, not a live customer task or a verified run.
+Our running example is CB-5, a seeded local demo item titled “Demonstrate the blocked code-review gate.” It is marked Needs Attention at a paused review-approval step. The review output is scripted sample content, not a live customer task or an independent quality assessment.
 
 Start with the dashboard. Stedra’s queue can show items that need you first, status filters, an Action needed filter and count, and actions that depend on the item’s status. Read the item and its current details before deciding what the label means for you.
 
@@ -53,16 +53,16 @@ These are different ways of acting on the same work record. The dashboard tells 
 
 Status is operational information, not independent verification. A queue label does not tell you that acceptance criteria passed, that code review is complete, or that a change is safe to ship. Use the evidence that is actually present, then follow your project’s review, testing, and release practices.
 
-Keep the CSV-export idea hypothetical: no real item or run has been confirmed for this example. In the next episode, we will use a queue with competing requests and show how people—not an automatic ranking—decide what should proceed.
+CB-5 shows a specific reason to inspect: a person-facing gate with a scripted review summary. The status does not make the decision for you or prove the sample findings. In the next episode, we will look at how people—not an automatic ranking—choose what proceeds.
 
 ## Timestamped storyboard and capture notes
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–0:55 | Queue overview. Overlay **“Status is a prompt to investigate—not a quality verdict.”** Persistent label **DEMO / ILLUSTRATIVE** on local seeded UI; show the hypothetical export request only on a separate labeled card. | Capture only verified screens. Do not represent the CSV request as a real item or imply that a sample run is live customer work. |
+| 0:00–0:55 | Show the CB-5 queue row and Needs Attention status. Overlay **“Status is a prompt to investigate—not a quality verdict.”** | Persistent **DEMO / ILLUSTRATIVE**. CB-5 and its run data are seeded/scripted, not customer work. |
 | 0:55–1:50 | Status words appear one at a time: **Pending · Running · Stopped · Blocked · Needs attention · Completed**. Separate **execution status** from **verification outcome**. | Use labels accurately and avoid inventing a universal mapping. “Completed” is not release readiness; verification may still be Blocked or Buggy. |
 | 1:50–2:45 | Show Action needed filter/count, open an item, then point to its reason and available action. | A demo screenshot is illustrative. Do not click an action that starts, retries, or resumes work. If a specific reason is not visible, use a labeled explanatory card rather than invent one. |
-| 2:45–3:40 | Show a verified configured gate only if available; frame the requested decision, supporting material, changed files, and actual available responses. | Gate behavior is configuration-specific. Do not imply generic rejection behavior; rejection can only be described as its configured available effect. Never invent a gate screen or options. |
+| 2:45–3:40 | Show CB-5's paused `review-approval` step, the scripted summary, changed-file summary, and the actual available responses. | Do not click either response. Label the report scripted; do not frame it as independent code review or verified findings. |
 | 3:40–4:35 | Three concise role callouts—developer, project manager, vibe coder—point to inspect, coordinate, and respond actions on one shared queue. | Role examples are explanatory, not testimonials or observed users. |
 | 4:35–5:20 | Return to queue and close on **“Inspect the reason. Then choose the next action.”** End card: **Next: How should a team choose what proceeds?** | Keep CTA directed to episode 5. Avoid any unverified app-guide destination in spoken audio. |
 
@@ -80,5 +80,5 @@ Keep the CSV-export idea hypothetical: no real item or run has been confirmed fo
 
 ## Production notes (not for narration)
 
-- Keep all local seeded screens marked **DEMO / ILLUSTRATIVE**. The production-readiness report verified overview/API data but did not walk through this episode’s specific item or gate details; verify screens and available actions before capture.
+- Keep all local seeded screens marked **DEMO / ILLUSTRATIVE**. CB-5's Needs Attention status, paused gate, scripted review summary, and available actions were observed in the desktop app. Do not click the gate controls.
 - The app guide is a candidate public destination for a later series-wide CTA. Its public route remains unverified; do not put it in spoken narration or an end-card URL until checked.

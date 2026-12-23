@@ -14,7 +14,7 @@
 
 - Audience: developers, project managers, and vibe coders; make one shared series without role-specific tracks.
 - The promo uses the selected hook-plus-real-product-proof direction; target 75–90 seconds.
-- The series uses the selected search-led approach and one running feature/bug example.
+- The series uses the selected search-led approach and the existing seeded local demo item CB-5 as its running example; label the item and its scripted run/review data **DEMO / ILLUSTRATIVE**.
 - Series order: AI Software Factory and human-in-the-loop orientation; intention; day-to-day feature/bug work; status and “Needs attention”; choosing what proceeds; inspecting executed steps; setup and configuration.
 - Explain workflows briefly as a repeatability/reliability aid; do not teach workflow authoring, YAML, hooks, or workflow tuning.
 - English; YouTube landscape 16:9, 1080p master; screen-led, concise narration, on-screen labels, and accurate captions.
@@ -90,7 +90,7 @@ For every episode, record one audience question, the useful answer, a link to th
 
 - [ ] **Step 3: Define the running feature/bug example and role moments**
 
-Use one small, believable request throughout. State how a developer, project manager, and vibe coder each benefit or contribute without splitting the series into role tracks.
+Use the existing seeded CB-5 review-gate item throughout. Do not import or create work, start a run, or click its gate actions. State how a developer, project manager, and vibe coder each benefit or contribute without splitting the series into role tracks.
 
 - [ ] **Step 4: Define the series CTA and workflow explanation**
 

@@ -7,25 +7,27 @@
 
 ## Voiceover
 
-Every feature request starts as an idea. Can your team see how that idea becomes reviewable work?
+An AI coding run reaches a review gate with serious findings. What happens next?
 
 Stedra is an AI Software Factory: it takes a feature or bug request through specification and plan, then runs configured workflows with visible steps and handoffs.
 
-Clarify what should happen, and what still needs a human answer. Our illustrative example: CSV export for reports. Should it cover every report, or only selected ones? That product decision belongs to the people who know the need.
+In this illustrative demo, CB-5—a seeded sample item—is paused at a code-review approval gate. A scripted review says critical or high findings remain.
 
-At a configured review gate, a person checks the plan before the run continues.
+A person can inspect the review and changed-file summary before choosing whether the configured process continues or stops. We won't approve or reject the sample.
 
-Then inspect run steps, activity, the branch and worktree, and changed files. Stedra isolates feature work so you can examine it separately.
+That is human-in-the-loop: people own consequential decisions. A gate—and a scripted review—doesn't prove the code is correct.
 
-That trail shows what happened—not that the code is correct. Use code review, CI, and release approval before shipping, then monitor production. Stedra supports this work; it does not replace those safeguards.
+The run page also shows steps, activity, and changed files. They help explain what happened, but they are not independent verification.
+
+This sample is not a customer story or evidence of test success. Use real code review, CI, release approval, and production monitoring before shipping. Stedra supports that work; it does not replace those safeguards.
 
 Explore the Stedra app guide.
 
 ## Claim and production notes
 
-- The CSV-export request is hypothetical, not a verified recorded demo item. Any UI showing seeded or scripted local-demo content must be clearly labeled **DEMO / ILLUSTRATIVE**.
-- Verify the specific request, review gate, run steps, branch/worktree, and changed-file screens in the local demo before capture. The readiness check did not walk those screens.
-- A human gate is available when configured; show the actual decision point and do not imply automatic prioritization.
+- CB-5 is a seeded local demo item with scripted run/review data, not a customer story or independently verified result. Keep **DEMO / ILLUSTRATIVE** visible.
+- Show only the actual code-review approval gate and run details observed in CB-5. Do not click Approve or Reject, or start, retry, resume, or otherwise change work.
+- Crop or cover local repository paths and usage metrics; do not present sample output, changed files, or reported usage as proof of real tests or quality.
 - Execution traces and changed files are inspectable evidence, not proof of correctness. Keep code review, CI, release approval, and production monitoring in the story.
 - Use the final CTA text only after verifying its public destination. Until then, do not show or narrate a URL.
 

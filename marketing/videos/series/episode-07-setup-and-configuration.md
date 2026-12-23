@@ -21,7 +21,7 @@ Viewers will understand the order of setup decisions: choose where the agent run
 
 Setup is easier to understand once you know what you are setting up for. In the earlier lessons, we followed work from intent to a human start decision, read status, and separated execution evidence from actual verification. Now we can connect an agent and prepare a project without treating configuration as the goal by itself.
 
-This lesson is an orientation, not an exhaustive settings tour. The CSV-export request remains a hypothetical example; it was not verified as a real demo item. Local seeded UI, if shown, must be labeled demo or illustrative.
+This lesson is an orientation, not an exhaustive settings tour. CB-5 is a seeded local demo item, and its displayed engine/workflow values do not prove a real provider integration. Label any local UI **DEMO / ILLUSTRATIVE**.
 
 ### 0:55–1:50 — Identify where the agent runs
 
@@ -45,7 +45,7 @@ The New work item drafting chat has an additional requirement: Claude Code or Gi
 
 Use the documented setup check for the selected agent. For CLI builds, the coding-agent guide recommends `sted check` or an engine-specific check. One documented caveat: the Copilot check does not verify sign-in, so a small test run is needed to check authentication. Treat that as a controlled test, not as proof that feature output is correct.
 
-For the hypothetical CSV export, setup only answers whether the selected project and agent are in place to attempt work. It does not confirm that the request is clear, that all requirements are met, or that output is safe to ship. Those remain people’s decisions and checks.
+For CB-5, the existing sample run does not prove that an agent is currently installed, authenticated, or ready to run on a real project. Setup checks prerequisites; it does not confirm that a request is clear, requirements are met, or output is safe to ship.
 
 ### 4:25–5:20 — Bring the roles together, then apply the loop
 
@@ -57,7 +57,7 @@ Once your environment is ready, open the Stedra getting-started guide linked in 
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–0:55 | Recap sequence: **Intent → human choice → status → inspection → setup**. Show the CSV request only on a **HYPOTHETICAL / ILLUSTRATIVE** card. | Do not imply the request was a live demo item. Keep setup framed as last in the learning sequence. |
+| 0:00–0:55 | Recap sequence: **Intent → human choice → status → inspection → setup**. Show CB-5's title on a **DEMO / ILLUSTRATIVE** card. | Do not imply CB-5 is customer work or proof of a real integration. Keep setup framed as last in the learning sequence. |
 | 0:55–1:50 | Diagram two execution locations: **local CLI** and **Stedra server**; show a generic agent selector with supported agent names as text. | Do not imply integrations are authenticated or tested in the local demo. Keep secrets out of frame. |
 | 1:50–2:45 | Show server switcher and Project settings only if verified; annotate **right server · project access · default engine · per-item override**. | Mark seeded UI **DEMO / ILLUSTRATIVE**. Do not show credentials, account identifiers, tokens, or personal data. |
 | 2:45–3:35 | Feature/Bug workflow defaults and test command/tool settings as a schematic. On-screen note: **Use configured workflows; authoring is out of scope.** | Do not teach workflow creation, YAML, hooks, or tuning. Show exact controls only after verifying current screen labels. |

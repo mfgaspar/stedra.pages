@@ -1,14 +1,15 @@
 # Video production readiness
 
 **Checked:** 2026-12-22  
-**Capture decision: BLOCKED.** The API and dashboard have been verified by the user, but the exact integrated-browser Projects · Stedra page still reports `visibilityState: hidden`, despite the user twice confirming it was visible. Do not capture or create audio until that page actually reports visible.
+**Capture decision: GO for desktop-app footage, after a short recording/export smoke test.** The user authorized using the Stedra desktop app. Its Projects page and CB-5 review-gate details are visible and verified there. The separate integrated-browser route still returns `ERR_CONNECTION_REFUSED`; do not use or claim browser footage.
 
 ## Demo and evidence
 
 - **Demo startup evidence:** Per the user's current verification, the documented demo scripts started the API successfully on `127.0.0.1:8765`; `GET /health` returned `{"status":"ok","version":"0.1.1","active_runs":[]}`. The Vite app at `127.0.0.1:5173` connected after the user added that API in the UI. Do not start or stop either server as part of this follow-up.
-- **Dashboard evidence:** The user verified the dashboard displayed three local projects and 13 action-needed items. The exact integrated-browser **Projects · Stedra** page nevertheless reports `visibilityState: hidden`, even after the user twice confirmed it was visible. Thus the service data is available, but the capture page's visibility is not verified.
+- **Dashboard evidence:** The Stedra desktop app shows three local projects and 13 action-needed items. The integrated-browser page has repeatedly reported `visibilityState: hidden`, and a fresh request returned `ERR_CONNECTION_REFUSED`; desktop app capture is the approved route instead.
 - **Seeded/placeholder caveats:** `billing-engine-v2` and `payments-api` work items and scripted run reports are sample data. Completed-item test matrices are placeholders, not actual test results. Do not present sample items, scripted reports, or placeholder matrices as live production evidence or independent quality verification.
-- **Workflow verification:** No work item was started and no repository code was changed during the user's current demo verification. The detailed intention/review/run-step sequence has not been captured or verified for production footage.
+- **CB-5 evidence:** The desktop app shows seeded item CB-5 at Needs Attention, with `review-approval` paused. Its scripted review says critical or high findings remain and presents Approve & Plan / Reject (Abort). No work item was imported or changed, and no gate action was taken. Label all CB-5 footage **DEMO / ILLUSTRATIVE**.
+- **Privacy/capture framing:** The CB-5 detail view exposes local repository paths and sample usage figures. Crop or cover these; do not present sample run output, changed files, or placeholder tests as real quality evidence.
 
 ## Capture, editing, and narration tools
 
@@ -30,9 +31,9 @@ The user explicitly approved synthetic narration. `say` and `afconvert` are avai
 ## Kdenlive skill and editor installation
 
 - Installed the user-level `cli-anything-kdenlive` agent skill from `HKUDS/CLI-Anything` at `~/.agents/skills/cli-anything-kdenlive`. The catalog listed 843 installs and its security assessment showed Safe, 0 alerts, and Low risk when checked. The companion CLI package was not installed.
-- Installed Kdenlive 25.12.0 in `/Applications/kdenlive.app` from the official KDE archived disk image. The image passed `hdiutil verify`; the app bundle reports version 25.12 and passed `codesign --verify --deep --strict`. The current Homebrew 26.12.0 download was corrupt and could not be mounted, so the archived release was used instead. Kdenlive has not yet been launched or tested.
-- No audio or video was generated. Next: launch Kdenlive, confirm it opens, and test a short edit/export before producing the promo or series.
+- Installed Kdenlive 25.12.0 in `/Applications/kdenlive.app` from the official KDE archived disk image. The image passed `hdiutil verify`; the app bundle reports version 25.12 and passed `codesign --verify --deep --strict`. The current Homebrew 26.12.0 download was corrupt and could not be mounted, so the archived release was used instead. Kdenlive launched successfully and is open with a new blank project using the default landscape HD 1920×1080, 25 fps profile. A short edit/export has not yet been tested.
+- No audio or video was generated. Next: test a short desktop capture and Kdenlive edit/export before producing the promo or series. The default Kdenlive project profile is landscape HD 1920×1080 at 25 fps.
 
 ## Gate and factual boundaries
 
-Capture remains blocked until the integrated-browser **Projects · Stedra** page actually reports `visibilityState: visible`. The user action needed to unblock it is to make that page genuinely visible in the integrated browser and confirm the page reports visible. Do not infer visibility from the user's confirmation alone. No servers should be started or stopped for this check. Script writing can continue independently; once capture resumes, label sample items and scripted reports as illustrative and placeholder matrices as non-test data.
+Use the visible Stedra desktop app for footage, as authorized by the user. The integrated-browser path is unavailable and is not a capture gate for this desktop workflow. Do not start or stop either demo server. Before recording, verify the QuickTime capture path and Kdenlive export with a short sample; keep CB-5 labeled as seeded/scripted demo data, avoid its decision buttons, and hide local paths and usage metrics.

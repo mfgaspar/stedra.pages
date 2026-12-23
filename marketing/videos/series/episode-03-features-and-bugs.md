@@ -19,15 +19,15 @@ Viewers will be able to describe the day-to-day path from an idea through clarif
 
 ### 0:00–0:40 — Start with a request, not a result
 
-Let’s take the hypothetical request “Add CSV export to reports.” It is a teaching example only. The production-readiness check did not confirm that this item exists in the demo, and no run was started. We will use concept cards for the example rather than present invented activity as product evidence.
+We will use CB-5, the existing seeded item “Demonstrate the blocked code-review gate.” Its run is already paused at a review gate in the local demo. This is illustrative sample data, not a customer task or a new run made for this video.
 
-The useful question is not just, “Can an agent write this?” It is, “What does the requester mean, what would count as the expected behavior, and where can a person review the work?”
+The useful question is not just, “Can an agent write this?” It is, “What does the requester mean, what would count as the expected behavior, and where can a person review the work?” CB-5 illustrates the review point; its original request is not being recreated or claimed as real.
 
 ### 0:40–1:40 — Clarify before confirming
 
 Stedra’s new-work flow lets a person choose Feature or Bug and describe the idea in a temporary conversation. The agent can ask focused questions and propose a title and specification. The user reviews that proposal and confirms it before adding the item.
 
-For our example, useful questions might include which reports are in scope, what the exported data should contain, and what a person expects when no report is available. Those are prompts to investigate, not requirements we are claiming the product team has chosen.
+For any new request, useful questions identify scope, observable behavior, and edge cases. The video will use generic prompts rather than invent requirements for CB-5 or claim that its sample specification came from a real requester.
 
 If a feature’s intended outcome or observable, testable acceptance criteria are missing or materially ambiguous, the app guide says it needs discussion rather than an invented assumption. The person who understands the product context should clarify it.
 
@@ -55,7 +55,7 @@ At a configured human gate, the app can present a requested decision with suppor
 
 If a run begins, inspect its run history, workflow steps, activity, bounded logs, and changed files. The information can help explain what happened. It is not, by itself, proof that the feature meets its requirements.
 
-For our hypothetical export, a reviewer would compare the actual change with the confirmed scope and acceptance criteria, then use the project’s real tests and code review. Stedra does not replace CI, release approval, or production monitoring. Branches and worktrees keep feature changes separately inspectable and reduce interference; they do not guarantee there will be no conflicts.
+In CB-5, the paused review step and visible file summary show where a person can inspect a sample run. The report and files are scripted demo content, not proof that requirements were met. For real work, compare the actual change with confirmed scope and acceptance criteria, then use the project's real tests and code review. Stedra does not replace CI, release approval, or production monitoring.
 
 That is the day-to-day loop: clarify, review the spec, make a human start decision, and inspect the resulting work. Join me in the next episode to read work status and understand what “Needs attention” asks a person to do.
 
@@ -63,12 +63,12 @@ That is the day-to-day loop: clarify, review the spec, make a human start decisi
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–0:40 | Hypothetical feature card **“Add CSV export to reports”** with a visible **HYPOTHETICAL / ILLUSTRATIVE** label. Reveal unresolved questions. | No real demo item was verified and no run was started. Do not insert this item into the demo or imply an actual result. |
-| 0:40–1:40 | Use a neutral flow graphic: **Describe → clarify → proposed title/spec → person confirms**. Display candidate questions as unselected prompts. | Use an authentic New work item screen only after checking the exact screen. Sample data should remain labeled; never fabricate an agent reply or confirmed specification. |
+| 0:00–0:40 | Show CB-5's title and paused review-gate status with a persistent **DEMO / ILLUSTRATIVE** label. | It is an existing seeded item; do not imply it is a customer request or a run created for this video. |
+| 0:40–1:40 | Show the authentic New work item form without sending a message; overlay **Describe → clarify → proposed title/spec → person confirms**. | Do not type, submit, add, or start a new item. Keep prompts generic; do not invent an agent reply. |
 | 1:40–2:25 | Split-screen definitions: **Specification: intended outcome / observable acceptance**; **Plan: proposed approach**. Then show a generic, labeled sequence of possible workflow stages. | Explain that configured workflow steps vary. Do not imply a fixed or guaranteed pipeline for all projects. |
 | 2:25–3:10 | Show two typographic choices: **Add only → pending** and **Add and start → attempts a run**. Pause on the human choice. | If showing live UI, verify current labels and behavior first. Do not click through or start work during capture. |
 | 3:10–4:10 | Diagram a repeatable route, then mark a generic configured gate as **decision point, not correctness guarantee**. | Do not teach workflow authoring, YAML, hooks, or tuning. Show a real gate only if verified; sample gate output must be labeled illustrative. |
-| 4:10–5:10 | Evidence checklist: **run steps · bounded logs · changed files**; then separate box: **code review · CI · release approval · monitoring**. | Exclude placeholder test matrices and scripted review reports as proof. Do not present any run, verification, integration, or test as real unless independently verified. |
+| 4:10–5:10 | Show CB-5's actual pipeline and paused gate, then evidence checklist: **run steps · changed files** vs. **code review · CI · release approval · monitoring**. | Persistent **DEMO / ILLUSTRATIVE**. The run and review report are scripted; do not present them as real verification or quality evidence. |
 | 5:10–5:30 | End card: **Next: Read status and “Needs attention”**. | Keep this end card to the next-episode CTA until the series destination is verified. |
 
 ## First-party sources
@@ -85,4 +85,5 @@ That is the day-to-day loop: clarify, review the spec, make a human start decisi
 
 ## Production notes (not for narration)
 
+- CB-5 is a seeded local demo item with scripted run/review data. Do not click its gate controls, start or otherwise change work, or present its report/files as independently verified.
 - The Stedra app guide is a candidate destination for the series CTA; verify its public route before publication. Until confirmed, use only the next-episode CTA in narration and on the end card; do not include an app-guide URL or QR code.

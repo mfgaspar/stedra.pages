@@ -19,9 +19,9 @@ By the end, viewers can describe a practical AI Software Factory cycle: people s
 
 ### 0:00–0:55 — Start with the delivery problem
 
-Imagine a small feature request: “Add CSV export to reports.” The sentence is short, but it leaves real questions. Which reports? What should the file contain? What should happen when data is missing? And how will anyone know the change is ready?
+We will use CB-5, a seeded local demo item titled “Demonstrate the blocked code-review gate.” It is an illustrative scenario, not customer work. Its sample run is paused at a code-review approval gate, where a scripted review says critical or high findings remain.
 
-That request is hypothetical. We are using it to make the ideas concrete, not describing a real Stedra item or a completed run.
+We will inspect the gate without approving or rejecting it. The sample report is not an independent review or proof of code quality.
 
 An AI Software Factory is a way to organize software work around people, coding agents, and a repeatable delivery path. The aim is not to hand a vague sentence to an agent and hope. It is to make context, steps, decisions, and evidence easier to see.
 
@@ -37,13 +37,13 @@ Human-in-the-loop means people remain part of the consequential decisions. A per
 
 That does not mean a person must type every line, or that a gate automatically catches every problem. A gate is a decision point in a configured process. It is not a certificate of correctness. A person still needs to review the work using the standards appropriate to the project.
 
-For our imaginary export, a person might decide whether the feature should include all reports or a selected report. That is a product choice, not something we should quietly invent on the viewer’s behalf.
+For CB-5, a person can inspect the review and decide whether the configured process continues or stops. We will not make that choice in the video, and the scripted findings do not establish whether the code is correct.
 
 ### 2:45–3:35 — Make the example concrete
 
-Picture the request moving through a simple cycle. First, the team makes project goals and constraints available. Next, the feature request is clarified into an outcome someone can discuss and review. Then, if a person starts it, an agent can work through the project’s configured steps. Along the way, the person can respond where a human decision is requested and inspect the execution record and changed files.
+The CB-5 screen is a snapshot of one point in a sample cycle: the run has visible steps, a scripted review, a human decision point, and changed-file details. It is not a record of customer work or a verified delivery.
 
-This is a conceptual map, not a claim that the CSV-export example exists in a Stedra demo. Any product footage must show a verified screen and be labeled if it contains sample data.
+Any product footage of CB-5 must remain labeled **DEMO / ILLUSTRATIVE**. Do not present its scripted report, changed files, or placeholder tests as real quality evidence.
 
 ### 3:35–4:25 — Connect the roles
 
@@ -63,10 +63,10 @@ That is the useful mental model: people define intent and make decisions; agents
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–0:55 | Text-led hypothetical request card: **“Add CSV export to reports”**; surface the unresolved questions. Persistent label: **HYPOTHETICAL EXAMPLE**. | Use simple typography, not a fabricated Stedra screen. Do not imply this request exists in the demo or was run. |
+| 0:00–0:55 | Show CB-5's title and **Needs Attention** status, with **DEMO / ILLUSTRATIVE** label; introduce the paused review gate. | CB-5 is seeded local demo data. Do not call it customer work or a real quality report. |
 | 0:55–1:45 | Clean diagram: **Project guidance → clarified work → configured steps → human review → inspection**. Define “AI Software Factory” and “workflow” in captions. | Diagram is explanatory, not a product UI. If adding an app view, use an authentic, verified screen and label seeded content **DEMO / ILLUSTRATIVE**. |
-| 1:45–2:45 | Highlight person-controlled moments on the diagram: **clarify · decide · review · inspect**. Show a gate only as a generic labeled concept unless the exact screen has been verified. | A gate is configurable, not guaranteed in every run. Do not fabricate a gate screen or imply that one ensures quality. |
-| 2:45–3:35 | Animate the hypothetical request through the cycle; pause at the human choice **“All reports or selected reports?”** | Keep the question visibly illustrative. No fake user response, completed spec, run, or result. |
+| 1:45–2:45 | Show CB-5's actual paused `review-approval` step and scripted summary; highlight **inspect · decide**. | Do not click **Approve & Plan** or **Reject (Abort)**. A scripted review is not an independent code review. |
+| 2:45–3:35 | Trace the sample item's visible pipeline and changed-file summary; label the view **DEMO / ILLUSTRATIVE**. | Do not imply that this footage documents a customer delivery or verified test result. |
 | 3:35–4:25 | Three brief role callouts—developer, project manager, vibe coder—point to shared moments in the same cycle. | Use role labels and concise text, not staged testimonials or assumed customer personas. |
 | 4:25–5:00 | Show an evidence checklist: **changed files · review · CI · release approval · monitoring**. End on “Execution evidence is not proof of correctness.” | Product screenshots may show sample data and scripted output. Exclude placeholder test matrices and scripted review reports as proof. Do not imply that Stedra replaces independent safeguards. |
 | 5:00–5:20 | End card: **Next: Project intention and reusable guidance**. | Keep this end card to the next-episode CTA until the series destination is verified. |
@@ -84,4 +84,5 @@ That is the useful mental model: people define intent and make decisions; agents
 
 ## Production notes (not for narration)
 
+- CB-5 is a seeded local demo item with scripted run/review content. Do not act on its gate or present its files, reports, or test placeholders as quality proof. Hide local paths and reported usage values in footage.
 - The Stedra app guide is a candidate destination for the series CTA; verify its public route before publication. Until confirmed, use only the next-episode CTA in narration and on the end card; do not include an app-guide URL or QR code.

@@ -19,9 +19,9 @@ Viewers will be able to distinguish reusable project guidance from the requireme
 
 ### 0:00–1:00 — Set up the context problem
 
-An agent can only work with the context it can access and the instructions it receives. A request like “Add CSV export to reports” says what someone hopes to get, but it does not explain how this project is meant to work or which choices still need a person.
+An agent can only work with the context it can access and the instructions it receives. CB-5 is a seeded demo item titled “Demonstrate the blocked code-review gate.” Its title and scripted run do not tell us the project's durable goals, constraints, or decision owners.
 
-This CSV-export idea is a hypothetical teaching example. We have not verified it as a Stedra demo item, and we are not showing a real conversation or run.
+We will use it only to distinguish a single work item from reusable project guidance. It is illustrative local data, not a customer request or independently verified run.
 
 The research behind this lesson includes one report from a Spec Kit user asking for clearer architectural guidance in a complex existing project. That is a useful prompt for this lesson, not evidence that this is a widespread problem or a high-volume search.
 
@@ -29,7 +29,7 @@ The research behind this lesson includes one report from a Spec Kit user asking 
 
 Think in two layers. Project guidance is reusable: the goals, terminology, constraints, and decisions that matter across future work. A feature specification is local: what this one change should accomplish, how a person will recognize the expected behavior, and what remains uncertain.
 
-For the hypothetical export, reusable guidance might explain how this project handles report data or compatibility. The feature request still has to say what the export should do. Project context can inform a feature, but it cannot substitute for its acceptance criteria.
+For CB-5, we can see an individual feature item and its review gate. We should not infer project-wide architecture or requirements from this sample title. In real work, guidance can inform a feature, but it cannot substitute for that feature's acceptance criteria.
 
 ### 1:40–2:25 — Explain Intention & Foundation accurately
 
@@ -41,7 +41,7 @@ This session is not a feature workflow run. It is a way to develop project conte
 
 Before discussing a feature, ask what the project is for, which users or systems it must support, what behavior should remain unchanged, and which constraints are important. Then separate known facts from open choices.
 
-In our example, “preserve existing report behavior” could be a useful constraint if the project team confirms it. Whether export applies to every report or only a selected report is a feature decision. The video should present both as questions, not pretend the project has already answered them.
+For a real project, “preserve existing behavior” may be an important constraint, but only the people responsible for that project can confirm it. Do not infer such rules from the CB-5 fixture or present an unconfirmed assumption as project guidance.
 
 Reusable guidance should be specific enough to help later work and modest enough to stay maintainable. If a rule is uncertain, label it as an assumption and ask who can confirm it. Do not turn a guess into a project-wide instruction just because it sounds plausible.
 
@@ -53,7 +53,7 @@ No role needs to know every implementation detail to contribute. The point is to
 
 ### 4:05–5:10 — Bridge to feature work, with limits
 
-Once project guidance is useful, a person can move to a separate feature or bug request. The work-item flow still needs its own clarification and specification. Guidance may help inform that conversation; it does not make a vague request complete by itself.
+CB-5 is already a seeded sample at a review gate; this footage does not show its original request or prove how its context was prepared. In real work, a person still clarifies the feature or bug and reviews its own specification. Guidance may inform that conversation, but it does not make a vague request complete by itself.
 
 The project docs describe an isolated branch for Foundation work, and say those documents are not published or merged automatically. Isolation is useful for inspecting work separately, but it is not a guarantee of correctness or conflict-free changes. Review the documents and follow your team’s normal review process.
 
@@ -63,10 +63,10 @@ Join me in episode three as we follow a feature or bug from clarification into a
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–1:00 | Hypothetical request card, **“Add CSV export to reports”**, beside a short list of unknowns. Label the example **HYPOTHETICAL / ILLUSTRATIVE**. | Use a designed text card. The readiness report did not verify this request or a corresponding item in the demo. |
+| 0:00–1:00 | CB-5 title card beside **“What context is project-wide? What belongs to this item?”** Keep **DEMO / ILLUSTRATIVE** visible. | Do not imply the seeded title or run reveals real project intent. |
 | 1:00–1:40 | Two-panel concept: **Reusable project guidance** vs. **This feature’s specification**. Add short examples labeled as questions, not approved requirements. | Do not show the examples as committed Stedra project guidance. Avoid unsupported claims about search demand. |
 | 1:40–2:25 | If available, show an authentic Intention & Foundation view and document panel; otherwise use a neutral diagram of **conversation ↔ workspace documents**. | Verify the exact screen and redact private paths/content. Public guide screenshots are demo material; label them **DEMO / ILLUSTRATIVE**. Do not stage a new session or imply an actual document was authored for this episode. |
-| 2:25–3:25 | Overlay prompts: **What must stay true? What is unknown? Who decides?** Show the export-scope question as unresolved. | Keep all prompts editorial examples. Do not fabricate an agent answer or approved choice. |
+| 2:25–3:25 | Overlay prompts: **What must stay true? What is unknown? Who decides?** | Keep prompts editorial examples. Do not invent project guidance or a decision attributed to the CB-5 fixture. |
 | 3:25–4:05 | Three role labels contribute different context to one shared project-guidance card. | These are explanatory role moments, not testimonials or observed Stedra users. |
 | 4:05–5:00 | Diagram the separation: **Foundation conversation** and **feature workflow** as separate tracks; finish with **Guidance informs work; it does not replace requirements or review.** | Do not depict Foundation as a run pipeline. Do not claim automatic merge/publish or guaranteed correctness. |
 | 5:00–5:15 | End card: **Next: Clarify a feature or bug request**. | Keep this end card to the next-episode CTA until the series destination is verified. |
@@ -85,4 +85,5 @@ Join me in episode three as we follow a feature or bug from clarification into a
 
 ## Production notes (not for narration)
 
+- CB-5 is seeded demo data. Do not infer project-wide guidance from its title or scripted output, and do not represent it as a customer request.
 - The Stedra app guide is a candidate destination for the series CTA; verify its public route before publication. Until confirmed, use only the next-episode CTA in narration and on the end card; do not include an app-guide URL or QR code.

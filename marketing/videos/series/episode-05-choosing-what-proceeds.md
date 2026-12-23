@@ -19,9 +19,9 @@ Viewers will make an explicit, human decision across competing work by consideri
 
 ### 0:00–0:55 — Two requests, one decision
 
-Suppose a team has two requests: add CSV export to reports, and fix an illustrative bug where a report date is displayed in the wrong time zone. Both sound reasonable. Which should proceed first?
+In the local demo queue, CB-5 is waiting at a review gate, CB-8 is asking for plan review, and CB-11 has failed at implementation. These are seeded examples, not a real team's backlog. Which item should a person investigate or act on next?
 
-Both requests are hypothetical teaching examples. The production-readiness report did not verify the export item or this bug as real demo work. Any seeded UI shown here is demo or illustrative content, not evidence that either task exists or ran.
+The queue presents different states, but it does not tell us the business impact, urgency, or owner for any item. The right choice needs context that this sample data does not provide.
 
 The key point is that a queue can show work, statuses, and actions; it cannot know the full business context that makes one request more important today. A person or team must choose.
 
@@ -39,7 +39,7 @@ If a team records priority, look at that information and ask whether it still re
 
 ### 2:45–3:40 — Make the human choice explicit
 
-For our hypothetical pair, imagine the team learns that the date bug affects a report needed tomorrow, while the export request has an unresolved question about which report formats to include. A human might choose the bug first, ask someone to clarify the export scope, and leave the feature pending. Another team with different evidence might choose differently.
+Imagine a real team learns that one item blocks a time-sensitive release while another is waiting on an unanswered product question. Those are hypothetical conditions, not claims about CB-5, CB-8, or CB-11. A person might choose the release blocker first and clarify the other item; different evidence could justify a different order.
 
 What matters is recording the reason and the next human action. Stedra does not automatically infer the deadline, resolve the scope question, or choose the winning task. Use the available controls deliberately: starting work is a person’s decision, and an item can remain pending while context is gathered.
 
@@ -53,16 +53,16 @@ No one needs to make the decision in isolation. A quick shared conversation can 
 
 Starting several tasks at once is not automatically faster. Separate branches and worktrees help isolate changes and reduce interference, but they do not remove dependencies or guarantee that concurrent work will merge cleanly. More active work also means more review to coordinate.
 
-So choose the next item based on current context and the team’s capacity, then inspect the resulting run in the next lesson. We will look at what the agent actually did—steps, logs, changed files, and reported usage—without mistaking execution evidence for verification or release readiness.
+So choose the next item based on current context and the team’s capacity, then inspect its evidence. In the next lesson, we will look at steps, logs, changed files, and reported usage—without mistaking execution evidence for verification or release readiness.
 
 ## Timestamped storyboard and capture notes
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–0:55 | Two separate cards: **“Add CSV export to reports”** and **“Fix report time-zone display”**. Each says **HYPOTHETICAL / ILLUSTRATIVE**. Overlay: **“Which proceeds—and why?”** | Neither item was verified in readiness. Use cards, not fabricated work-item rows. |
+| 0:00–0:55 | Show the seeded queue rows for CB-5, CB-8, and CB-11. Overlay: **“Which needs a person next—and why?”** | Persistent **DEMO / ILLUSTRATIVE**. Do not represent the queue as a live backlog or invent business urgency. |
 | 0:55–1:50 | Decision checklist: **impact · urgency · dependencies · context · review capacity**; show deadlines as hypothetical conditions only. | Do not turn editorial conditions into claims about a real backlog, user, or deadline. |
 | 1:50–2:45 | If a verified dashboard screen is used, point to queue, Action needed, status action, and sortable Priority column. Add **“People decide; the view supports comparison.”** | Mark local seeded UI **DEMO / ILLUSTRATIVE**. Do not claim automatic ranking, priority assignment, or recommendations not documented. |
-| 2:45–3:40 | Animate the explicit hypothetical choice: **Bug first · clarify export scope · keep feature pending**. Show the human making the selection. | Text animation only; do not show a fabricated automation or change a demo item. Different evidence can justify a different choice. |
+| 2:45–3:40 | Decision card: **“Check impact · find the decision owner · inspect the reason”**. Keep the sample statuses visible but do not choose an item. | Do not change priority, start, retry, resume, approve, or reject any demo item. |
 | 3:40–4:35 | Three role callouts contribute one decision input each to the same choice. | Keep this a shared-team example, not staged testimonials. |
 | 4:35–5:25 | Simple two-branch graphic with **“reduces interference ≠ conflict-free”**; then end card: **Next: Inspect steps, logs, changes, and reported usage**. | Do not claim worktree isolation eliminates collisions. Keep CTA directed to episode 6. |
 
@@ -81,5 +81,5 @@ So choose the next item based on current context and the team’s capacity, then
 ## Production notes (not for narration)
 
 - Preserve the distinction between sorting/viewing a priority column and deciding what proceeds. Do not claim Stedra automatically prioritizes, sequences, or resolves dependencies.
-- Keep both work requests explicitly hypothetical; production readiness did not verify either one. Keep local seeded UI labeled **DEMO / ILLUSTRATIVE**.
+- The displayed queue items and statuses are seeded local demo data. Keep **DEMO / ILLUSTRATIVE** visible; do not assign them real business impact or alter their state.
 - The app guide is a candidate public destination for a later series-wide CTA; verify its public route before including a link in published metadata or on screen.

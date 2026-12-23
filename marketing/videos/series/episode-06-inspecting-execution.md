@@ -21,7 +21,7 @@ Viewers will inspect a selected run’s steps, bounded logs, changed files, and 
 
 An agent’s final message is a summary, not a complete review. To understand what happened, inspect the run itself: its steps, activity, logs, changed files, and any reported usage. Then ask a different question: what independent evidence shows the change behaves as intended?
 
-Our running request—“Add CSV export to reports”—is still hypothetical. The readiness report did not verify it as a real demo item, and no run was started. Any local seeded screens are demo or illustrative, not evidence of a live run, real test result, or customer change.
+Our running example is CB-5, a seeded local demo item already paused at a code-review approval gate. Its run details, scripted review, changed files, and reported usage are illustrative fixture data, not evidence of a live customer run or real test result. No new run was started for this video.
 
 ### 0:55–1:50 — Start with the run and its steps
 
@@ -33,7 +33,7 @@ A workflow is a configured series of steps. Seeing that a step ran tells you som
 
 Stedra presents human-readable activity and bounded command output. Expand result details when they are available, and look at the relevant operation, outcome, duration, and path. The log is intentionally bounded; it is not necessarily a full shell transcript. Treat a summary as a clue to inspect, not as proof that every required check passed.
 
-For a hypothetical export, a reviewer might look for which files changed and whether the implementation appears to match the confirmed scope. If logs mention a command, that still does not establish that the right tests ran, that they covered the expected behavior, or that an independent reviewer accepted the change.
+For CB-5, a viewer can inspect the visible step summary and changed-file list. Those scripted details do not establish that real tests ran, that they covered expected behavior, or that an independent reviewer accepted the change.
 
 ### 2:45–3:35 — Inspect changed files and reported usage
 
@@ -57,8 +57,8 @@ The Stedra record helps explain execution; it does not replace judgment or prove
 
 | Time | Screen-led visual and on-screen text | Capture notes |
 | --- | --- | --- |
-| 0:00–0:55 | Title card **“The agent finished. What do you know?”** Then a simple split: **execution evidence ≠ verification**. Show hypothetical request card only if labeled. | Persistent **DEMO / ILLUSTRATIVE** on local seeded UI. Do not imply a real CSV-export run or customer result. |
-| 0:55–1:50 | Verified run detail page: ordered run history, selected run, steps, status, activity. | Exact example screens were not verified during readiness. Confirm them before capture; if unavailable, use a labeled schematic. Do not fabricate a run. |
+| 0:00–0:55 | Title card **“The agent finished. What do you know?”** Then show CB-5's paused review gate with **DEMO / ILLUSTRATIVE** and **execution evidence ≠ verification**. | CB-5 is a seeded item with scripted run data; do not imply customer work or a new run. |
+| 0:55–1:50 | Show the actual CB-5 pipeline and selected `review-approval` step. | Keep the scripted review label visible. Do not click Approve or Reject. |
 | 1:50–2:45 | Zoom to a step’s activity and bounded Result details; overlay **“Summary and bounded output are clues—not complete proof.”** | Do not expose private paths or command text. Preserve the documented bounded-log behavior; avoid implying full transcripts are shown in the UI. |
 | 2:45–3:35 | Show selected-step files and item-wide Changed files; then usage fields with **reported** label. | Do not invent values. Demo usage is illustrative. Distinguish reported cost from rates/estimates; do not claim a budget enforcement feature. |
 | 3:35–4:30 | Four labeled cards: **execution · verification · code review · release readiness**. Place sample test matrix and scripted report under **PLACEHOLDER / EXCLUDE AS PROOF**. | Readiness explicitly warns that sample run reports and test matrices are placeholders/scripted. Never present them as real test outcomes or independent assessment. |
@@ -80,6 +80,6 @@ The Stedra record helps explain execution; it does not replace judgment or prove
 
 ## Production notes (not for narration)
 
-- The public docs describe the UI, but the production-readiness check did not walk through this exact item/run. Verify the exact screens before capture; use labeled illustrative diagrams if no verified screen is available.
+- The CB-5 detail page and review gate were observed in the desktop app. Its run and review are scripted fixture data; no new run is created during capture.
 - Mark local seeded UI **DEMO / ILLUSTRATIVE**. Exclude placeholder test matrices and scripted review reports as evidence of quality; do not show invented usage figures.
 - The app guide is a candidate public destination for a later series-wide CTA. Its public route is unverified; do not include an unverified URL in spoken narration or the end card.
