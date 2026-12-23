@@ -22,6 +22,15 @@ class HomepageMessagingTests(unittest.TestCase):
         )
 
     def test_benefit_cards_keep_order_and_workflow_stages(self):
+        self.assertIn(
+            '<p class="eyebrow section-label"><span>04</span> Benefits</p>',
+            self.benefits,
+        )
+        self.assertIn(
+            '<p class="eyebrow section-label"><span>05</span> Frequently asked</p>',
+            self.homepage,
+        )
+
         headings = [
             "Step in where your judgment counts",
             "Done means checked against the spec",
@@ -122,6 +131,17 @@ class HomepageMessagingTests(unittest.TestCase):
         self.assertIn("opacity", benefit_styles)
         self.assertIn("translateY(", benefit_styles)
         self.assertIn("@media (prefers-reduced-motion: reduce)", benefit_styles)
+
+    def test_benefit_section_label_matches_dark_app_section(self):
+        self.assertIn(
+            ".benefits .section-label { color: var(--term-system); }",
+            self.styles,
+        )
+        self.assertIn(
+            ".benefits .section-label span "
+            "{ color: var(--term-text); border-color: #687889; }",
+            self.styles,
+        )
 
     def test_homepage_claims_are_scoped(self):
         self.assertIn("Configure gates", self.benefits)
