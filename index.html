@@ -16,6 +16,8 @@
   <link rel="preload" href="./assets/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script src="./site.js" defer></script>
+  <script src="./external-links.js" defer></script>
+  <script src="./docs/image-viewer.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -54,6 +56,7 @@
         <p class="hero-description">Choose where you want to review. Stedra runs the work between those gates and records the steps, changes, and reported cost.</p>
         <div class="actions">
           <a class="button button-primary" href="#quickstart">Get started <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#benefits">What you get with Stedra <span aria-hidden="true">↓</span></a>
           <a class="button button-secondary" href="https://github.com/mfgaspar/stedra"><img class="github-mark" src="./assets/github-mark.svg" alt="" width="16" height="16">View on GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -89,92 +92,56 @@
       <div class="wrap engines-inner">
         <p class="eyebrow">Bring your coding engine</p>
         <ul aria-label="Supported coding engines">
-          <li><a href="./_site/docs/coding-agents/index.html#claude-code">Claude Code</a></li>
-          <li><a href="./_site/docs/coding-agents/index.html#github-copilot">GitHub Copilot</a></li>
-          <li><a href="./_site/docs/coding-agents/index.html#cursor">Cursor</a></li>
-          <li><a href="./_site/docs/coding-agents/index.html#openai-codex">OpenAI Codex</a></li>
-          <li><a href="./_site/docs/coding-agents/index.html#google-antigravity">Google Antigravity</a></li>
+          <li><a href="./_site/docs/coding-agents/index.html#claude-code"><img class="agent-mark" src="./assets/agents/anthropic.svg" alt="" aria-hidden="true" width="20" height="20">Claude Code</a></li>
+          <li><a href="./_site/docs/coding-agents/index.html#github-copilot"><img class="agent-mark" src="./assets/agents/github-copilot.svg" alt="" aria-hidden="true" width="20" height="20">GitHub Copilot</a></li>
+          <li><a href="./_site/docs/coding-agents/index.html#cursor"><img class="agent-mark" src="./assets/agents/cursor.svg" alt="" aria-hidden="true" width="20" height="20">Cursor</a></li>
+          <li><a href="./_site/docs/coding-agents/index.html#openai-codex"><img class="agent-mark" src="./assets/agents/openai-codex.svg" alt="" aria-hidden="true" width="20" height="20">OpenAI Codex</a></li>
+          <li><a href="./_site/docs/coding-agents/index.html#google-antigravity"><img class="agent-mark" src="./assets/agents/google-antigravity.svg" alt="" aria-hidden="true" width="20" height="20">Google Antigravity</a></li>
         </ul>
       </div>
     </div>
 
-    <section class="benefits" id="benefits" aria-labelledby="benefits-title">
+    <section class="section" id="workflow" aria-labelledby="workflow-title">
       <div class="wrap">
-        <h2 id="benefits-title">What you get with Stedra</h2>
-        <ol class="benefit-grid">
-          <li class="benefit-card">
-            <span class="benefit-number" aria-hidden="true">01</span>
-            <h3>Step in where your judgment counts</h3>
-            <p>At gates you configure, runs pause for your decision.</p>
+        <p class="eyebrow section-label"><span>01</span> The workflow</p>
+        <div class="section-intro">
+          <h2 id="workflow-title">Make delivery reliable.</h2>
+          <p>Separate the decisions that guide your project from the steps that ship each feature. Then give both a place to live.</p>
+        </div>
+        <ol class="workflow-grid">
+          <li>
+            <span class="workflow-number" aria-hidden="true">01</span>
+            <h3>Set the intention</h3>
+            <p>Work through goals and constraints in an Intention Foundation conversation. Keep the resulting guidance in <code>.intention/</code>.</p>
           </li>
-          <li class="benefit-card">
-            <span class="benefit-number" aria-hidden="true">02</span>
-            <h3>Done means checked against the spec</h3>
-            <p>Primary built-in feature workflows check work against its spec, plan, and tasks. Critical or High review findings pause for a human decision.</p>
+          <li>
+            <span class="workflow-number" aria-hidden="true">02</span>
+            <h3>Describe the work</h3>
+            <p>Start with a sentence or an upstream issue. Stedra turns the request into a specification, a plan, and tasks.</p>
           </li>
-          <li class="benefit-card">
-            <span class="benefit-number" aria-hidden="true">03</span>
-            <h3>See what the agent did, and who approved it</h3>
-            <p>Trace steps and changed files; filter gate decisions by person in the audit trail.</p>
+          <li>
+            <span class="workflow-number" aria-hidden="true">03</span>
+            <h3>Run with gates</h3>
+            <p>Review at the gates you configure. Each feature gets its own Git branch and worktree so parallel work stays separate.</p>
           </li>
-          <li class="benefit-card">
-            <span class="benefit-number" aria-hidden="true">04</span>
-            <h3>Know what each feature cost</h3>
-            <p>Track reported cost by feature. Run limits are enforced for Claude Code and GitHub Copilot.</p>
-          </li>
-          <li class="benefit-card">
-            <span class="benefit-number" aria-hidden="true">05</span>
-            <h3>Explain your project once</h3>
-            <p>Turn project decisions into guidance agents can use.</p>
-          </li>
-          <li class="benefit-card">
-            <span class="benefit-number" aria-hidden="true">06</span>
-            <h3>Change the agent. Keep the workflow.</h3>
-            <p>Use one workflow with five coding agents, choosing engines and models per step.</p>
+          <li>
+            <span class="workflow-number" aria-hidden="true">04</span>
+            <h3>Inspect the result</h3>
+            <p>See what changed, what each step did, and its reported tokens and cost. Use that record alongside normal code review and CI.</p>
           </li>
         </ol>
+        <aside class="workflow-spotlight" aria-label="Choose a harness and model for each workflow step">
+          <div>
+            <p class="eyebrow">Per-step control</p>
+            <h3>Choose the right harness for every step.</h3>
+          </div>
+          <div>
+            <p>Plan with Claude, implement with Copilot, then ask Codex for an independent review or test design. Set a model for each step; run actual project tests separately as shell commands.</p>
+            <a class="text-link" href="./_site/docs/workflow-reference/index.html#engines-and-models">See the per-step example <span aria-hidden="true">→</span></a>
+          </div>
+        </aside>
+        <a class="text-link" href="./_site/docs/workflow-reference/index.html">Explore the workflow reference <span aria-hidden="true">→</span></a>
       </div>
-    </section>
-
-    <section class="section wrap" id="workflow" aria-labelledby="workflow-title">
-      <p class="eyebrow section-label"><span>01</span> The workflow</p>
-      <div class="section-intro">
-        <h2 id="workflow-title">Make delivery reliable.</h2>
-        <p>Separate the decisions that guide your project from the steps that ship each feature. Then give both a place to live.</p>
-      </div>
-      <ol class="workflow-grid">
-        <li>
-          <span class="workflow-number" aria-hidden="true">01</span>
-          <h3>Set the intention</h3>
-          <p>Work through goals and constraints in an Intention Foundation conversation. Keep the resulting guidance in <code>.intention/</code>.</p>
-        </li>
-        <li>
-          <span class="workflow-number" aria-hidden="true">02</span>
-          <h3>Describe the work</h3>
-          <p>Start with a sentence or an upstream issue. Stedra turns the request into a specification, a plan, and tasks.</p>
-        </li>
-        <li>
-          <span class="workflow-number" aria-hidden="true">03</span>
-          <h3>Run with gates</h3>
-          <p>Review at the gates you configure. Each feature gets its own Git branch and worktree so parallel work stays separate.</p>
-        </li>
-        <li>
-          <span class="workflow-number" aria-hidden="true">04</span>
-          <h3>Inspect the result</h3>
-          <p>See what changed, what each step did, and its reported tokens and cost. Use that record alongside normal code review and CI.</p>
-        </li>
-      </ol>
-      <aside class="workflow-spotlight" aria-label="Choose a harness and model for each workflow step">
-        <div>
-          <p class="eyebrow">Per-step control</p>
-          <h3>Choose the right harness for every step.</h3>
-        </div>
-        <div>
-          <p>Plan with Claude, implement with Copilot, then ask Codex for an independent review or test design. Set a model for each step; run actual project tests separately as shell commands.</p>
-          <a class="text-link" href="./_site/docs/workflow-reference/index.html#engines-and-models">See the per-step example <span aria-hidden="true">→</span></a>
-        </div>
-      </aside>
-      <a class="text-link" href="./_site/docs/workflow-reference/index.html">Explore the workflow reference <span aria-hidden="true">→</span></a>
     </section>
 
     <section class="app-section section" id="app" aria-labelledby="app-title">
@@ -191,7 +158,7 @@
           <a class="text-link" href="./_site/docs/app/index.html">Read the app guide <span aria-hidden="true">→</span></a>
         </div>
         <figure class="app-figure">
-          <a href="./assets/project-queue.png" aria-label="View full-size Stedra project queue screenshot">
+          <a href="./assets/project-queue.png" data-image-viewer aria-label="View full-size Stedra project queue screenshot">
             <img src="./assets/project-queue.png" alt="Stedra's project dashboard, with a work-item queue and review and run actions." width="1600" height="900" loading="lazy" decoding="async">
           </a>
           <figcaption class="figure-label"><span>FIG. 02</span> The Stedra project queue, shown with demo data</figcaption>
@@ -213,7 +180,7 @@
         <div class="code-card">
           <div class="code-heading">
             <h3>01 / Install Stedra</h3>
-            <button type="button" class="copy-button" data-copy="install-command" aria-label="Copy install commands" hidden>Copy</button>
+            <button type="button" class="copy-button" data-copy="install-command" aria-label="Copy install commands" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path></svg></button>
           </div>
           <pre tabindex="0"><code id="install-command">git clone https://github.com/mfgaspar/stedra.git
 cd stedra
@@ -222,12 +189,104 @@ cd stedra
         <div class="code-card">
           <div class="code-heading">
             <h3>02 / In your project repo</h3>
-            <button type="button" class="copy-button" data-copy="build-command" aria-label="Copy build commands" hidden>Copy</button>
+            <button type="button" class="copy-button" data-copy="build-command" aria-label="Copy build commands" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path></svg></button>
           </div>
           <pre tabindex="0"><code id="build-command">sted init
 sted build "Add a CSV export to the reports page"</code></pre>
         </div>
         <p class="copy-feedback" role="status" aria-atomic="true"></p>
+      </div>
+    </section>
+
+    <section class="benefits" id="benefits" aria-labelledby="benefits-title">
+      <div class="wrap">
+        <h2 id="benefits-title">What you get with Stedra</h2>
+        <ol class="benefit-grid">
+          <li class="benefit-card" data-flipped="false">
+            <div class="benefit-inner">
+              <div class="benefit-front" aria-hidden="false">
+                <span class="benefit-number" aria-hidden="true">01</span>
+                <h3>Step in where your judgment counts</h3>
+                <p>Configure gates so runs pause when your judgment matters.</p>
+              </div>
+              <div class="benefit-back" id="benefit-back-01" aria-hidden="true">
+                <h3 class="benefit-back-title">Why this helps</h3>
+                <p>A single agent can handle useful work end to end. Configure gates for decisions that matter, so Stedra pauses with the next step ready for you.</p>
+              </div>
+            </div>
+            <button class="benefit-flip" type="button" aria-expanded="false" aria-controls="benefit-back-01">Why this helps</button>
+          </li>
+          <li class="benefit-card" data-flipped="false">
+            <div class="benefit-inner">
+              <div class="benefit-front" aria-hidden="false">
+                <span class="benefit-number" aria-hidden="true">02</span>
+                <h3>Done means checked against the spec</h3>
+                <p>Check completed work against its spec, plan, and tasks.</p>
+              </div>
+              <div class="benefit-back" id="benefit-back-02" aria-hidden="true">
+                <h3 class="benefit-back-title">Why this helps</h3>
+                <p>Primary built-in feature workflows connect checks across the spec, plan, and tasks. Critical or High review findings can pause a run for a human decision; your team owns the final review.</p>
+              </div>
+            </div>
+            <button class="benefit-flip" type="button" aria-expanded="false" aria-controls="benefit-back-02">Why this helps</button>
+          </li>
+          <li class="benefit-card" data-flipped="false">
+            <div class="benefit-inner">
+              <div class="benefit-front" aria-hidden="false">
+                <span class="benefit-number" aria-hidden="true">03</span>
+                <h3>See what the agent did, and who approved it</h3>
+                <p>Trace steps, changed files, and who approved each gate.</p>
+              </div>
+              <div class="benefit-back" id="benefit-back-03" aria-hidden="true">
+                <h3 class="benefit-back-title">Why this helps</h3>
+                <p>The agent transcript shows its reasoning. The run record adds steps, tool traces, changed files, and gate decisions, including who approved each pause.</p>
+              </div>
+            </div>
+            <button class="benefit-flip" type="button" aria-expanded="false" aria-controls="benefit-back-03">Why this helps</button>
+          </li>
+          <li class="benefit-card" data-flipped="false">
+            <div class="benefit-inner">
+              <div class="benefit-front" aria-hidden="false">
+                <span class="benefit-number" aria-hidden="true">04</span>
+                <h3>Know what each feature cost</h3>
+                <p>Track reported cost by feature.</p>
+              </div>
+              <div class="benefit-back" id="benefit-back-04" aria-hidden="true">
+                <h3 class="benefit-back-title">Why this helps</h3>
+                <p>Compare reported model and token cost across feature runs, not just sessions. Run limits are enforced for Claude Code and GitHub Copilot; controls vary by engine.</p>
+              </div>
+            </div>
+            <button class="benefit-flip" type="button" aria-expanded="false" aria-controls="benefit-back-04">Why this helps</button>
+          </li>
+          <li class="benefit-card" data-flipped="false">
+            <div class="benefit-inner">
+              <div class="benefit-front" aria-hidden="false">
+                <span class="benefit-number" aria-hidden="true">05</span>
+                <h3>Explain your project once</h3>
+                <p>Give agents reusable guidance about your project.</p>
+              </div>
+              <div class="benefit-back" id="benefit-back-05" aria-hidden="true">
+                <h3 class="benefit-back-title">Why this helps</h3>
+                <p>Single-agent sessions can use project guidance too. Stedra turns project decisions into reusable project guidance, so workflows share goals and constraints instead of repeating setup. Review the supplied context.</p>
+              </div>
+            </div>
+            <button class="benefit-flip" type="button" aria-expanded="false" aria-controls="benefit-back-05">Why this helps</button>
+          </li>
+          <li class="benefit-card" data-flipped="false">
+            <div class="benefit-inner">
+              <div class="benefit-front" aria-hidden="false">
+                <span class="benefit-number" aria-hidden="true">06</span>
+                <h3>Change the agent. Keep the workflow.</h3>
+                <p>Choose a coding engine and model for each step.</p>
+              </div>
+              <div class="benefit-back" id="benefit-back-06" aria-hidden="true">
+                <h3 class="benefit-back-title">Why this helps</h3>
+                <p>A single engine is right for many tasks. Keep one shared workflow and choose engines and models per step, without rebuilding the process around each tool.</p>
+              </div>
+            </div>
+            <button class="benefit-flip" type="button" aria-expanded="false" aria-controls="benefit-back-06">Why this helps</button>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -265,7 +324,7 @@ sted build "Add a CSV export to the reports page"</code></pre>
         <a class="brand" href="#top" aria-label="Stedra home">
           <img src="./assets/name-logo.svg" alt="" width="141" height="24">
         </a>
-        <p>From intention to merged work.</p>
+        <p>From intention to reliable results.</p>
       </div>
       <nav aria-label="Resources">
         <a href="https://github.com/mfgaspar/stedra"><img class="github-mark" src="./assets/github-mark.svg" alt="" width="16" height="16">GitHub <span aria-hidden="true">↗</span></a>
@@ -275,5 +334,9 @@ sted build "Add a CSV export to the reports page"</code></pre>
       </nav>
     </div>
   </footer>
+  <dialog class="image-viewer" id="image-viewer" aria-label="Full-size screenshot">
+    <button class="image-viewer-close" type="button" aria-label="Close full-size image">×</button>
+    <img id="image-viewer-image" alt="">
+  </dialog>
 </body>
 </html>
