@@ -6,6 +6,8 @@ This is the public-facing site and documentation for [Stedra](https://github.com
 
 ```sh
 git clone --depth 1 https://github.com/mfgaspar/stedra.git .upstream
+npm ci
+npm exec -- puppeteer browsers install chrome-headless-shell
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/build_pages.py --base-url https://example.github.io/stedra/ \
@@ -13,7 +15,9 @@ python3 -m venv .venv
 python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000/). After building into `_site`, you can also open `_site/index.html` in a browser directly; links and search work in the file preview. Use a new output directory when rebuilding. The product screenshots use seeded demo data, not a live service. The brand assets, fonts, and screenshots were sourced from the Stedra project; font licenses are in `assets/`.
+The build requires Node.js 22 and Python 3.12. `npm ci` installs the pinned Mermaid renderer; the Puppeteer command downloads its headless browser.
+
+Open [localhost:8000](http://127.0.0.1:8000/). After building into `_site`, you can also open `_site/index.html` in a browser directly; links and search work in the file preview. Use a new output directory when rebuilding. Mermaid diagrams in the How Stedra works and Desktop and web app guides are rendered to local SVGs during the build; the published site does not load a diagram service at runtime. The product screenshots use seeded demo data, not a live service. The brand assets, fonts, and screenshots were sourced from the Stedra project; font licenses are in `assets/`.
 
 ## Publish on GitHub Pages
 
@@ -23,7 +27,7 @@ The workflow on this repository's `main` tests and builds the site, then uploads
 
 Edit the corresponding Markdown in the [Stedra project](https://github.com/mfgaspar/stedra), not the generated site. The Pages workflow pulls public `main` on each deploy and refreshes it weekly. Imported guides link to the source revision used to build them. You can point `--docs-source` and `--docs-ref` at a local Stedra checkout and commit to preview changes before pushing; its source links on GitHub will work after that commit is published. The [coding agent setup](docs/coding-agents.md) and [troubleshooting](docs/troubleshooting.md) guides are maintained with the website.
 
-The site publishes an explicit catalogue of guides, their screenshots, and the OpenAPI definition. The **All / App (UI) / CLI** choice filters the catalogue, search, sidebar, and explicitly labeled sections of shared guides. The independent **All OS / Windows / macOS / Linux** choice filters only explicitly marked blocks; unmarked guidance stays visible. In imported Stedra Markdown, wrap platform-specific blocks in paired `<!-- docs-os:windows,macos -->` and `<!-- /docs-os -->` comments; the opener accepts `windows`, `macos`, and `linux`, and invalid, nested, or unclosed markers fail the build. Both choices follow doc links in file previews and GitHub Pages and are remembered independently on GitHub Pages. Keep guide audiences and section labels in `scripts/build_docs.py`, and keep OS markers with the upstream content. Without JavaScript, the complete documentation is still visible and all links work. Search loads a static section index in the browser without sending queries to an external service. Mermaid diagram source is included with a link to the rendered diagram on GitHub.
+The site publishes an explicit catalogue of guides, their screenshots, and the OpenAPI definition. The **All / App (UI) / CLI** choice filters the catalogue, search, sidebar, and explicitly labeled sections of shared guides. The independent **All OS / Windows / macOS / Linux** choice filters only explicitly marked blocks; unmarked guidance stays visible. In imported Stedra Markdown, wrap platform-specific blocks in paired `<!-- docs-os:windows,macos -->` and `<!-- /docs-os -->` comments; the opener accepts `windows`, `macos`, and `linux`, and invalid, nested, or unclosed markers fail the build. Both choices follow doc links in file previews and GitHub Pages and are remembered independently on GitHub Pages. Keep guide audiences and section labels in `scripts/build_docs.py`, and keep OS markers with the upstream content. Without JavaScript, the complete documentation is still visible and all links work. Search loads a static section index in the browser without sending queries to an external service.
 
 The docs home leads with starting points for the App, CLI, and workflow configuration. Each guide can search the whole collection and has a collapsible **On this page** outline. **Browse guides** stays within reach on desktop and folds above the guide on small screens.
 

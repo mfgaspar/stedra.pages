@@ -1,0 +1,7 @@
+{
+  "name": "stedra-pages",
+  "private": true,
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}

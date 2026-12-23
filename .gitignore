@@ -2,6 +2,7 @@
 /_site/
 /.upstream/
 /.venv/
+node_modules/
 /.ruff_cache/
 /.superpowers/
 __pycache__/

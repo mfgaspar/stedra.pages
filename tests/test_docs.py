@@ -1,6 +1,17 @@
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from scripts.build_docs import SCREENSHOT_DIR, Guide, Picture, guide_groups, render_guide
+from scripts.build_docs import (
+    SCREENSHOT_DIR,
+    Guide,
+    Picture,
+    guide_groups,
+    render_guide,
+    render_mermaid_diagrams,
+)
 
 
 class DocumentationTests(unittest.TestCase):
@@ -105,6 +116,38 @@ Unix setup command.
         self.assertIn("Project queue", sections[0]["text"])
         self.assertEqual(sections[0]["url"], "api/index.html")
 
+    def test_mermaid_diagram_uses_a_local_rendered_asset_when_available(self):
+        guide = Guide("Guides", "software-factory", "docs/stedra.md", "How Stedra works", "Architecture.")
+        diagram = "flowchart LR\n  Client --> Server\n"
+        rendered, _, _ = render_guide(
+            f"# Stedra\n\n## Architecture\n\nClients connect to the server.\n\n```mermaid\n{diagram}```\n",
+            guide, {}, {}, "main",
+            diagrams={
+                diagram: (
+                    "../assets/diagrams/system.svg",
+                    "System map with clients, server, and workflow engine.",
+                    "Architecture",
+                ),
+            },
+        )
+        self.assertIn('<figure class="docs-diagram">', rendered)
+        self.assertIn(
+            '<img src="../assets/diagrams/system.svg" '
+            'alt="System map with clients, server, and workflow engine." loading="lazy" decoding="async">',
+            rendered,
+        )
+        self.assertIn("<figcaption>Architecture</figcaption>", rendered)
+        self.assertNotIn("View the rendered diagram on GitHub", rendered)
+
+    def test_unselected_mermaid_diagrams_keep_the_github_fallback(self):
+        guide = Guide("Operations", "secure-environment", "docs/secure-environment.md", "Secure environment", "Security.")
+        rendered, _, _ = render_guide(
+            "# Security\n\n## Network\n\n```mermaid\nflowchart LR\n  A --> B\n```\n",
+            guide, {}, {}, "release-1",
+        )
+        self.assertIn('<pre><code class="language-mermaid">', rendered)
+        self.assertIn("View the rendered diagram on GitHub", rendered)
+
     def test_sidebar_and_catalogue_link_to_files_even_from_docs_home(self):
         for cards in (False, True):
             with self.subTest(cards=cards):
@@ -195,3 +238,124 @@ The server provides its own reference.
         self.assertNotIn('href="#where-workflows-live"', rendered)
         self.assertIn("<li>Write a spec.</li>", rendered)
         self.assertEqual([heading.id for heading in headings], ["where-workflows-live", "steps"])
+
+    def test_app_guide_mermaid_diagrams_render_with_heading_specific_alt_text(self):
+        guide = Guide("Getting started", "app", "docs/app.md", "Desktop and web app", "Use the app.", audience="app")
+        connection_diagram = "flowchart LR\n  Web --> Server\n"
+        lifecycle_diagram = "flowchart LR\n  Work --> Review\n"
+        markdown = (
+            "# Desktop and web app\n\n"
+            "## How the app connects\n\n```mermaid\n"
+            f"{connection_diagram}```\n\n"
+            "## From work item to review\n\n```mermaid\n"
+            f"{lifecycle_diagram}```\n"
+        )
+
+        def render_svg(command, **_kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>", encoding="utf-8")
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            with patch("scripts.build_docs.subprocess.run", side_effect=render_svg):
+                diagrams = render_mermaid_diagrams(markdown, guide, output)
+
+            expected_alt = {
+                connection_diagram: (
+                    "Web and Electron clients connect to the Stedra server, which works with project "
+                    "repositories, workflows, and coding-agent execution."
+                ),
+                lifecycle_diagram: (
+                    "Users connect a server, create or import work, follow a run, answer configured "
+                    "gates, and inspect changes and traceability."
+                ),
+            }
+            self.assertEqual(set(diagrams), set(expected_alt))
+            for source, alt in expected_alt.items():
+                with self.subTest(source=source):
+                    image, actual_alt, caption = diagrams[source]
+                    self.assertTrue(image.startswith("../assets/diagrams/app-"))
+                    self.assertTrue(image.endswith(".svg"))
+                    self.assertEqual(actual_alt, alt)
+                    self.assertEqual(caption, "How the app connects" if source == connection_diagram else "From work item to review")
+                    generated = output / "docs" / "assets" / "diagrams" / Path(image).name
+                    self.assertTrue(generated.is_file())
+                    self.assertTrue(generated.read_text(encoding="utf-8").startswith("<svg"))
+
+    def test_app_guide_mermaid_render_errors_name_the_heading(self):
+        guide = Guide("Getting started", "app", "docs/app.md", "Desktop and web app", "Use the app.", audience="app")
+        markdown = (
+            "# Desktop and web app\n\n"
+            "## From work item to review\n\n"
+            "```mermaid\nflowchart LR\n  Work --> Review\n```\n"
+        )
+        failed = subprocess.CompletedProcess(["npm"], 1, stdout="", stderr="invalid Mermaid syntax")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch("scripts.build_docs.subprocess.run", return_value=failed):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "docs/app.md: Mermaid diagram under 'From work item to review' failed to render: invalid Mermaid syntax",
+                ):
+                    render_mermaid_diagrams(markdown, guide, Path(temporary))
+
+    def test_app_guide_screenshots_follow_their_sections(self):
+        guide = Guide("Getting started", "app", "docs/app.md", "Desktop and web app", "Use the app.", audience="app")
+        placements = (
+            ("Servers and sign-in", "servers-and-sign-in", "connect"),
+            ("Projects and dashboard", "projects-and-dashboard", "projects"),
+            ("New work item", "new-work-item", "new-work-item"),
+            ("Backlog import", "backlog-import", "upstream-import"),
+            ("Intention and Foundation", "intention-and-foundation", "intention-foundation"),
+            ("Run details", "run-details", "run-details"),
+            ("Gate review", "gate-review", "review-gate"),
+            ("Workflows", "workflows", "workflows"),
+        )
+        markdown = "# Desktop and web app\n\n" + "".join(
+            f"## {heading}\n\nRead {heading}.\n\n" for heading, _section_id, _image in placements
+        )
+        assets = {}
+        pictures = {}
+        for _heading, _section_id, name in placements:
+            path = f"{SCREENSHOT_DIR}/{name}.png"
+            assets[path] = path
+            variant = f"{SCREENSHOT_DIR}/{name}-640.webp"
+            pictures[path] = Picture(path, 1600, 900, ((variant, 640),))
+
+        rendered, _, _ = render_guide(markdown, guide, {}, assets, "origin/main", pictures=pictures)
+
+        for index, (heading, section_id, name) in enumerate(placements):
+            with self.subTest(section_id=section_id):
+                section_text = rendered.index(f"<p>Read {heading}.</p>")
+                figure_start = rendered.index(f'<figure class="docs-figure">', section_text)
+                figure_end = rendered.index("</figure>", figure_start) + len("</figure>")
+                figure = rendered[figure_start:figure_end]
+                self.assertIn(f'<h2 id="{section_id}">{heading}</h2>', rendered)
+                self.assertIn(f'<img src="../assets/stedra/{name}.png"', figure)
+                self.assertIn(f'srcset="../assets/stedra/{name}-640.webp 640w"', figure)
+                self.assertRegex(figure, r'alt="[^"]+"')
+                self.assertRegex(figure, r'<figcaption><strong>[^<]+</strong>')
+                self.assertIn("data-image-viewer", figure)
+                self.assertLess(section_text, figure_start)
+                if index + 1 < len(placements):
+                    next_heading = placements[index + 1][0]
+                    next_section_id = placements[index + 1][1]
+                    next_heading_position = rendered.index(f'<h2 id="{next_section_id}">{next_heading}</h2>')
+                    self.assertLess(figure_start, next_heading_position)
+
+    def test_app_guide_missing_screenshot_asset_fails_explicitly(self):
+        guide = Guide("Getting started", "app", "docs/app.md", "Desktop and web app", "Use the app.", audience="app")
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "docs/app.md: screenshot not found: docs/assets/stedra/projects.png",
+        ):
+            render_guide(
+                "# Desktop and web app\n\n## Projects and dashboard\n\nRead the project overview.",
+                guide,
+                {},
+                {},
+                "origin/main",
+                pictures={},
+            )

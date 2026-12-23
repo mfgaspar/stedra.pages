@@ -1,6 +1,9 @@
+import hashlib
 import json
 import posixpath
 import re
+import subprocess
+import tempfile
 import unicodedata
 from dataclasses import dataclass
 from html import escape
@@ -21,6 +24,25 @@ SCREENSHOT_DIR = "docs/assets/stedra"
 Audience = Literal["shared", "app", "cli"]
 AUDIENCE_LABELS = {"shared": "Shared", "app": "App (UI)", "cli": "CLI"}
 OPERATING_SYSTEMS = {"windows", "macos", "linux"}
+MERMAID_RENDER_GUIDES = {"app", "software-factory"}
+MERMAID_ALT_TEXT = {
+    ("app", "How the app connects"): (
+        "Web and Electron clients connect to the Stedra server, which works with project "
+        "repositories, workflows, and coding-agent execution."
+    ),
+    ("app", "From work item to review"): (
+        "Users connect a server, create or import work, follow a run, answer configured "
+        "gates, and inspect changes and traceability."
+    ),
+    ("software-factory", "2. Architecture"): (
+        "Stedra system map showing the web and desktop apps, CLI, server, workflow engine, "
+        "coding agent, feature worktree, registered repositories, and store."
+    ),
+    ("software-factory", "Deployment architecture"): (
+        "Local demo deployment showing browser and desktop clients connecting to the API, "
+        "which runs the workflow engine and uses the Stedra store and registered repositories."
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -64,6 +86,10 @@ class Screenshot:
 SCREENSHOTS = {
     "connect": Screenshot("Connect", "Server list beside the Add server form.",
                           "Enter the Stedra server URL in Add Server, then select the server before opening a project."),
+    "projects": Screenshot("Projects", "Projects overview with activity summaries and project cards.",
+                           "Use the overview to scan server activity, then open a project to see its work queue."),
+    "new-work-item": Screenshot("New work item", "New Feature or Bug form with workflow and execution parameters.",
+                                "Describe the intended outcome, then review the proposal before adding the work item."),
     "upstream-import": Screenshot("Backlog import", "Import view with a provider selector, sample badge, and issue list.",
                                    "Check the selected provider and the sample-data label before selecting issues to import."),
     "intention-foundation": Screenshot("Intention Foundation", "Foundation conversation next to the Workspace document panel.",
@@ -79,7 +105,16 @@ SCREENSHOTS = {
 WALKTHROUGH_SCREENSHOTS = {"upstream-import", "run-details"}
 
 GUIDE_SCREENSHOTS = {
-    "app": {"servers-and-sign-in": "connect", "gate-review": "review-gate"},
+    "app": {
+        "servers-and-sign-in": "connect",
+        "projects-and-dashboard": "projects",
+        "new-work-item": "new-work-item",
+        "backlog-import": "upstream-import",
+        "intention-and-foundation": "intention-foundation",
+        "run-details": "run-details",
+        "gate-review": "review-gate",
+        "workflows": "workflows",
+    },
     "intention": {"document-guidance": "intention-foundation"},
     "workflow-reference": {"editing-and-publishing-in-stedra": "workflows"},
 }
@@ -203,6 +238,50 @@ def inline_text(tokens: list[Token]) -> str:
     )
 
 
+def render_mermaid_diagrams(markdown: str, guide: Guide, output: Path) -> dict[str, tuple[str, str, str]]:
+    if guide.slug not in MERMAID_RENDER_GUIDES:
+        return {}
+
+    tokens = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"]).parse(markdown)
+    diagrams = {}
+    heading = guide.title
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open":
+            heading = inline_text(tokens[index + 1].children or []).strip()
+        elif token.type == "fence" and token.info.strip() == "mermaid":
+            digest = hashlib.sha256(token.content.encode("utf-8")).hexdigest()[:16]
+            asset_path = f"docs/assets/diagrams/{guide.slug}-{digest}.svg"
+            destination = output / asset_path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="stedra-mermaid-") as temporary:
+                source_path = Path(temporary) / "diagram.mmd"
+                source_path.write_text(token.content, encoding="utf-8")
+                try:
+                    result = subprocess.run(
+                        [
+                            "npm", "exec", "--", "mmdc", "--quiet",
+                            "--input", str(source_path), "--output", str(destination),
+                            "--theme", "neutral", "--backgroundColor", "transparent",
+                        ],
+                        cwd=ROOT, capture_output=True, text=True, check=False,
+                    )
+                except FileNotFoundError as error:
+                    raise ValueError(
+                        "Mermaid rendering requires Node.js and the project dependencies; run `npm ci`."
+                    ) from error
+            if result.returncode:
+                detail = (result.stderr or result.stdout).strip()
+                raise ValueError(f"{guide.source}: Mermaid diagram under {heading!r} failed to render: {detail}")
+            if not destination.is_file() or not destination.read_text(encoding="utf-8").lstrip().startswith("<svg"):
+                raise ValueError(f"{guide.source}: Mermaid renderer did not produce an SVG for {heading!r}.")
+            diagrams[token.content] = (
+                relative_url(guide.route, asset_path),
+                MERMAID_ALT_TEXT.get((guide.slug, heading), f"{heading} diagram"),
+                heading,
+            )
+    return diagrams
+
+
 def remove_workflow_outline(tokens: list[Token]) -> list[Token]:
     for start, token in enumerate(tokens):
         if token.type == "heading_open" and token.tag != "h1":
@@ -269,6 +348,7 @@ def prepare_os_markers(tokens: list[Token], source: str) -> list[Token]:
 def render_guide(
     markdown: str, guide: Guide, routes: dict[str, str], assets: dict[str, str], ref: str,
     *, pictures: dict[str, Picture] | None = None,
+    diagrams: dict[str, tuple[str, str, str]] | None = None,
 ) -> tuple[str, list[Heading], list[dict[str, object]]]:
     md = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
     md.renderer.rules["html_block"] = md.renderer.rules["html_inline"] = lambda *_: ""
@@ -434,9 +514,19 @@ def render_guide(
         elif token.type in {"fence", "code_block"}:
             add_search_text(token.content)
             if token.info.strip() == "mermaid":
-                anchor = f"#{quote(headings[-1].id)}" if headings else ""
-                link = escape(source_url(guide.source, ref) + anchor)
-                add_markup(i + 1, f'<p class="diagram-link"><a href="{link}">View the rendered diagram on GitHub</a></p>\n')
+                diagram = (diagrams or {}).get(token.content)
+                if diagram is not None:
+                    src, alt, caption = diagram
+                    token.type = "docs_markup"
+                    token.content = (
+                        '<figure class="docs-diagram">'
+                        f'<img src="{escape(src)}" alt="{escape(alt)}" loading="lazy" decoding="async">'
+                        f'<figcaption>{escape(caption)}</figcaption></figure>\n'
+                    )
+                else:
+                    anchor = f"#{quote(headings[-1].id)}" if headings else ""
+                    link = escape(source_url(guide.source, ref) + anchor)
+                    add_markup(i + 1, f'<p class="diagram-link"><a href="{link}">View the rendered diagram on GitHub</a></p>\n')
         elif token.type == "paragraph_close" and token.level == 0:
             finish_visual(i + 1)
 
@@ -583,7 +673,10 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
                     f"{lead} `STEDRA_INTEGRATION_` references are not",
                     f"{lead} `COMPOSE_INTEGRATION_` references are not",
                 )
-        rendered, headings, sections = render_guide(markdown, guide, routes, assets, ref, pictures=pictures)
+        diagrams = render_mermaid_diagrams(markdown, guide, output)
+        rendered, headings, sections = render_guide(
+            markdown, guide, routes, assets, ref, pictures=pictures, diagrams=diagrams,
+        )
         toc_links = []
         for heading in headings:
             subsection = guide.slug == "workflow-reference" and heading.id in {"step-types", "step-outputs"}
