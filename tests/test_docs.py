@@ -5,6 +5,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.build_docs import (
+    MERMAID_ALT_TEXT,
+    ROOT,
+    docs_filters,
     Diagram,
     GUIDE_SCREENSHOTS,
     GUIDES,
@@ -194,6 +197,36 @@ Unix setup command.
                 with self.subTest(guide=slug, screenshot=name):
                     self.assertTrue(SCREENSHOTS[name].alt and SCREENSHOTS[name].caption)
 
+    def test_diagram_descriptions_name_a_guide_that_exists(self):
+        titles = {guide.slug: guide.title for guide in GUIDES}
+        for slug, heading in MERMAID_ALT_TEXT:
+            with self.subTest(guide=slug, heading=heading):
+                self.assertIn(slug, titles)
+        for guide in (guide for guide in GUIDES if guide.site_owned):
+            heading = guide.title
+            for line in (ROOT / guide.source).read_text(encoding="utf-8").splitlines():
+                if line.startswith("## ") or line.startswith("### "):
+                    heading = line.lstrip("# ")
+                elif line == "```mermaid":
+                    self.assertIn((guide.slug, heading), MERMAID_ALT_TEXT)
+
+    def test_filters_appear_only_where_each_choice_changes_the_page(self):
+        guide = Guide("Getting started", "install", "README.md", "Install", "Install.")
+        app = Heading("app", "App", 2, "app")
+        cli = Heading("cli", "CLI", 2, "cli")
+        shared = Heading("both", "Both", 2, "shared")
+        self.assertIn('class="docs-view"', docs_filters("", [shared, app, cli], guide))
+        self.assertEqual(docs_filters("", [shared, app], guide), "")
+        self.assertEqual(docs_filters("", [cli], Guide("R", "cli", "c.md", "CLI", "C.", audience="cli")), "")
+        self.assertIn('class="docs-os"', docs_filters('<div data-doc-os="macos">', [shared], guide))
+        home = docs_filters(None, [], None)
+        self.assertIn("Show guides for", home)
+        self.assertNotIn('class="docs-os"', home)
+
+    def test_sidebar_never_filters_its_guides(self):
+        self.assertNotIn("data-doc-audience", guide_groups("docs/app/", cards=False))
+        self.assertIn('data-doc-audience="cli"', guide_groups("docs/", cards=True))
+
     def test_outline_nests_subsections_under_their_section(self):
         guide = Guide("Reference", "cli", "docs/cli.md", "CLI", "Commands.", audience="cli")
         headings = [
@@ -238,21 +271,26 @@ Unix setup command.
             rendered,
         )
 
-    def test_walkthrough_keeps_secondary_screenshots_available_as_links(self):
-        guide = Guide("Guides", "software-factory", "docs/stedra.md", "How Stedra works", "Walkthrough.")
-        connect = f"{SCREENSHOT_DIR}/connect.png"
-        run = f"{SCREENSHOT_DIR}/run-details.png"
-        rendered, _, _ = render_guide(
-            "# Walkthrough\n\n![Add a server](assets/stedra/connect.png)\n\n"
-            "![Follow a run](assets/stedra/run-details.png)\n",
-            guide, {}, {connect: connect, run: run}, "main",
-            pictures={connect: Picture(connect, 1600, 900, ()), run: Picture(run, 1600, 900, ())},
-        )
-        self.assertIn(
-            '<a href="../assets/stedra/connect.png" data-image-viewer="link" data-alt="Add a server">'
-            'View screenshot: Add a server</a>', rendered)
-        self.assertIn('<img src="../assets/stedra/run-details.png" alt="Follow a run"', rendered)
-        self.assertEqual(rendered.count('<figure class="docs-figure">'), 1)
+    def test_project_files_link_to_the_page_that_covers_them(self):
+        guide = Guide("Use Stedra", "app", "docs/app.md", "App", "Use the app.", audience="app")
+        markdown = "# App\n\n[Install](../README.md#quick-start), [open](../app/README.md), [demo](../app/dev/README.md).\n"
+        routes = {guide.source: guide.route for guide in GUIDES}
+        rendered, _, _ = render_guide(markdown, guide, routes, {}, "main")
+        self.assertIn('href="../install/index.html"', rendered)
+        self.assertIn('href="../install/index.html#open-the-app"', rendered)
+        self.assertIn('href="../demo/index.html"', rendered)
+
+    def test_getting_started_stays_about_getting_started(self):
+        first = [guide.slug for guide in GUIDES if guide.group == "Get started"]
+        self.assertEqual(first, ["install", "first-build", "review", "demo", "software-factory"])
+        for slug in ("install", "first-build", "demo", "review"):
+            guide = next(guide for guide in GUIDES if guide.slug == slug)
+            text = (ROOT / guide.source).read_text(encoding="utf-8")
+            with self.subTest(guide=slug):
+                self.assertTrue(guide.site_owned)
+                self.assertLess(len(text.split()), 900)
+        install = (ROOT / "docs/install.md").read_text(encoding="utf-8")
+        self.assertNotIn("merge", install.lower())
 
     def test_in_context_screenshot_follows_the_section_text(self):
         guide = Guide("Guides", "intention", "docs/intention.md", "Foundation", "Write guidance.")

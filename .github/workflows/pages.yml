@@ -29,8 +29,6 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /README.md
-            /app/dev/README.md
             /docs/*.md
             /docs/openapi.json
             /docs/assets/stedra/

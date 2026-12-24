@@ -20,7 +20,7 @@ flowchart TB
 
 Run `sted check` in the project checkout.
 
-- **`sted` itself is missing:** follow the [installation guide](../README.md#install), and make sure the directory where `uv` installs tools is on your `PATH`.
+- **`sted` itself is missing:** follow the [installation guide](install.md), and make sure the directory where `uv` installs tools is on your `PATH`.
 - **The agent is missing:** check its executable and sign-in in [coding agent setup](coding-agents.md).
 
 ## The app cannot connect or a project is missing

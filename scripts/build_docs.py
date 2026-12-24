@@ -23,18 +23,25 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/mfgaspar/stedra"
 SCREENSHOT_DIR = "docs/assets/stedra"
 Audience = Literal["shared", "app", "cli"]
-AUDIENCE_LABELS = {"shared": "Shared", "app": "App (UI)", "cli": "CLI"}
+AUDIENCE_LABELS = {"app": "App", "cli": "CLI"}
 OPERATING_SYSTEMS = {"windows", "macos", "linux"}
 MERMAID_ALT_TEXT = {
-    ("install", "Install Stedra and run your first build"): (
-        "A feature or bug is specified, planned, implemented and checked against its spec, repeating "
-        "while work remains, then becomes a branch or pull request. You can review the spec, plan and result."
+    ("install", "Install Stedra"): (
+        "You use the terminal or the Stedra app. Both talk to Stedra, which drives your coding agent in your Git repository."
     ),
-    ("install", "Where the work ends up"): (
-        "A completed run opens a pull request when it can; otherwise it fast-forwards local main, or "
-        "stays on its branch with commands to merge."
+    ("first-build", "Your first build"): (
+        "You describe the change, Stedra writes a spec, and you review it. Once approved, Stedra plans, "
+        "builds and checks the work, which ends finished on a branch."
     ),
-    ("coding-agents", "Configure your coding agent"): (
+    ("review", "Answer a review"): (
+        "The run waits while you read what it did and decide. Approving continues it; rejecting stops "
+        "it or does what the workflow says."
+    ),
+    ("review", "Get your changes"): (
+        "Complete work becomes a pull request when the project is connected to GitHub. Otherwise it joins "
+        "your local main branch, or waits on its own branch if main has changed."
+    ),
+    ("coding-agents", "Choose your coding agent"): (
         "Install the agent, sign in where the work runs, check it with sted check, then choose it in "
         "the app or the CLI configuration."
     ),
@@ -74,8 +81,7 @@ MERMAID_ALT_TEXT = {
         "aborts, skips or asks again."
     ),
     ("demo", "Try the demo"): (
-        "The app talks to a demo server with the real API, a scripted agent, two sample projects, "
-        "seeded work items and a sample backlog."
+        "You use the Stedra app, which talks to a demo server with two sample projects and a scripted agent."
     ),
     ("intention", "How a session works"): (
         "You describe the intention and answer the agent's questions while it updates documents. "
@@ -89,15 +95,11 @@ MERMAID_ALT_TEXT = {
         "Set project guidance, describe the work, run a workflow, then review and learn. The cycle "
         "repeats for each feature or bug, and new decisions update the guidance."
     ),
-    ("software-factory", "2. Architecture"): (
+    ("software-factory", "Architecture"): (
         "Stedra system map showing the web and desktop apps, CLI, server, workflow engine, "
         "coding agent, feature worktree, registered repositories, and store."
     ),
-    ("software-factory", "Deployment architecture"): (
-        "Local demo deployment showing browser and desktop clients connecting to the API, "
-        "which runs the workflow engine and uses the Stedra store and registered repositories."
-    ),
-    ("custom-workflows", "Writing workflows and hooks"): (
+    ("custom-workflows", "Write your own workflow"): (
         "This guide in five steps: chain skills, add a gate, allow your tools, add hooks, and loop until tests pass."
     ),
     ("custom-workflows", "2. Add a review gate and a model"): (
@@ -269,11 +271,6 @@ SCREENSHOTS = {
                              "Edit the YAML in Split view; use the graph and step inspector to check how the server interprets it."),
 }
 
-WALKTHROUGH_SCREENSHOTS = {
-    "projects", "new-work-item", "upstream-import", "intention-foundation", "review-gate", "run-details",
-    "workflows", "audit",
-}
-
 GUIDE_SCREENSHOTS = {
     "app": {
         "servers-and-sign-in": "connect",
@@ -296,9 +293,11 @@ GUIDE_SCREENSHOTS = {
         "in-app-documentation": "in-app-documentation",
         "mobile-companion": "mobile-companion",
     },
-    "install": {"stedra-app": "projects"},
+    "install": {"open-the-app": "connect"},
+    "first-build": {"build-it-in-the-app": "new-work-item"},
+    "review": {"follow-it-in-the-app": "run-details", "decide-in-the-app": "review-gate"},
     "coding-agents": {"choose-an-agent-in-the-app": "project-settings"},
-    "demo": {"seeded-work-items": "project-queue"},
+    "demo": {"3-things-to-try": "project-queue"},
     "intention": {"document-guidance": "intention-foundation"},
     "troubleshooting": {
         "a-run-is-paused-or-failed": "review-gate",
@@ -312,20 +311,22 @@ SECTION_AUDIENCES: dict[str, dict[str, Audience]] = {
         "choose-an-agent-in-the-app": "app",
         "set-the-default-for-cli-builds": "cli",
     },
-    "install": {
-        "stedra-app": "app",
-        "give-the-project-some-guidance-optional": "app",
-        "build-a-feature": "cli",
-        "workflows": "cli",
-        "by-hand": "cli",
+    "install": {"open-the-app": "app"},
+    "first-build": {
+        "build-it-in-the-app": "app",
+        "build-it-from-the-terminal": "cli",
+    },
+    "review": {
+        "follow-it-in-the-app": "app",
+        "follow-it-in-the-terminal": "cli",
+        "decide-in-the-app": "app",
+        "decide-in-the-terminal": "cli",
+        "retry-in-the-app": "app",
+        "retry-from-the-terminal": "cli",
     },
     "workflow-reference": {
         "editing-and-publishing-in-stedra": "app",
         "running-and-reporting": "cli",
-    },
-    "software-factory": {
-        "launch-the-web-app": "app",
-        "4-full-functionality-walkthrough": "app",
     },
     "troubleshooting": {
         "sted-or-the-coding-agent-is-not-found": "cli",
@@ -336,39 +337,48 @@ SECTION_AUDIENCES: dict[str, dict[str, Audience]] = {
 }
 
 
+# In reading order: get it working, use it, look things up, run it for others.
 GUIDES = (
-    Guide("Getting started", "install", "README.md", "Install Stedra and run your first build",
-          "Install the sted CLI on macOS, Linux, or Windows and run a workflow in your Git repository."),
-    Guide("Getting started", "coding-agents", "docs/coding-agents.md", "Configure your coding agent",
-          "Set up Claude Code, GitHub Copilot, Cursor, OpenAI Codex, or Google Antigravity for the app or CLI.",
+    Guide("Get started", "install", "docs/install.md", "Install Stedra",
+          "Get Stedra and your coding agent ready on macOS, Linux or Windows.", site_owned=True),
+    Guide("Get started", "first-build", "docs/first-build.md", "Your first build",
+          "Go from a one-line idea to finished work, in the app or the terminal.", site_owned=True),
+    Guide("Get started", "review", "docs/review.md", "Follow, review and merge",
+          "See where a run is, answer its reviews, and bring the finished work into your project.", site_owned=True),
+    Guide("Get started", "demo", "docs/demo.md", "Try the demo",
+          "Explore the app with sample projects. No agent account, no cost.", site_owned=True, audience="app"),
+    Guide("Get started", "software-factory", "docs/stedra.md", "How Stedra works",
+          "What Stedra does, who it is for, and how its parts fit together."),
+    Guide("Use Stedra", "app", "docs/app.md", "Desktop and web app",
+          "Every screen of the app: projects, work items, runs, reviews and settings.", audience="app"),
+    Guide("Use Stedra", "intention", "docs/intention.md", "Intention Foundation",
+          "Talk your project's goals and rules through with an agent, so every later feature follows them.",
+          audience="app"),
+    Guide("Use Stedra", "coding-agents", "docs/coding-agents.md", "Choose your coding agent",
+          "Set up Claude Code, GitHub Copilot, Cursor, OpenAI Codex or Google Antigravity, and pick the default.",
           site_owned=True),
-    Guide("Getting started", "app", "docs/app.md", "Desktop and web app",
-          "Connect to a Stedra server, manage projects and work items, and review runs.",
-          audience="app"),
-    Guide("Getting started", "demo", "app/dev/README.md", "Try the demo",
-          "Run the demo server, explore seeded projects, or try a real workflow in the Todo Lite sample repository."),
-    Guide("Guides", "intention", "docs/intention.md", "Intention Foundation",
-          "Develop reusable project guidance with a coding agent, choose documents, and carry committed guidance into delivery runs.",
-          audience="app"),
-    Guide("Guides", "software-factory", "docs/stedra.md", "How Stedra works",
-          "Explore the architecture and follow a complete delivery walkthrough."),
-    Guide("Guides", "custom-workflows", "docs/custom-workflows.md", "Writing workflows and hooks",
-          "Create, validate, and publish a workflow with YAML examples.",
-          audience="cli"),
+    Guide("Use Stedra", "custom-workflows", "docs/custom-workflows.md", "Write your own workflow",
+          "Build a workflow step by step: skills, reviews, hooks and test loops.", audience="cli"),
+    Guide("Use Stedra", "troubleshooting", "docs/troubleshooting.md", "Troubleshooting",
+          "Start from what you see and find the fix.", site_owned=True),
     Guide("Reference", "cli", "docs/cli.md", "CLI reference",
-          "Look up sted commands, configuration, review decisions, scheduling, and telemetry.",
-          audience="cli"),
-    Guide("Reference", "api", "docs/api.md", "HTTP API reference",
-          "Explore authentication, endpoints, live events, and the downloadable OpenAPI definition."),
+          "Every sted command, its options, and the configuration file.", audience="cli"),
     Guide("Reference", "workflow-reference", "docs/workflow-reference.md", "Workflow reference",
-          "Look up built-in workflows, coding engines, YAML schemas, steps, inputs, hooks, and workflow expressions."),
-    Guide("Operations", "deploy", "docs/deploy.md", "Deploy the Stedra server",
-          "Set up the server with Docker Compose, Kubernetes, or Helm and configure authentication, persistence, and secrets."),
-    Guide("Operations", "secure-environment", "docs/secure-environment.md", "Secure environment architecture",
-          "Review the proposed deployment architecture, threat model, and boundaries between the server and coding agents."),
-    Guide("Operations", "troubleshooting", "docs/troubleshooting.md", "Troubleshooting",
-          "Diagnose installation, connection, permissions, backlog import, and workflow run problems.", site_owned=True),
+          "Built-in workflows, and every field, step type and hook you can use in your own."),
+    Guide("Reference", "api", "docs/api.md", "HTTP API reference",
+          "Authentication, endpoints, live events, and the downloadable OpenAPI definition."),
+    Guide("Run a server", "deploy", "docs/deploy.md", "Deploy the Stedra server",
+          "Run Stedra for a team with Docker Compose, Kubernetes or Helm."),
+    Guide("Run a server", "secure-environment", "docs/secure-environment.md", "Secure environment architecture",
+          "The proposed design for a protected server: threats, network, sandboxes and rollout."),
 )
+
+# Project files the guides mention, and the page that covers the same thing for a reader of the site.
+SITE_PAGES = {
+    "README.md": ("docs/install/", ""),
+    "app/README.md": ("docs/install/", "open-the-app"),
+    "app/dev/README.md": ("docs/demo/", ""),
+}
 
 
 def relative_url(from_route: str, to_route: str) -> str:
@@ -381,7 +391,9 @@ def source_url(path: str, ref: str) -> str:
 
 
 def audience_badge(audience: Audience) -> str:
-    return f'<span class="docs-audience">{AUDIENCE_LABELS[audience]}</span>'
+    """Say who a guide or section is for, unless it is for everyone."""
+    label = AUDIENCE_LABELS.get(audience)
+    return f'<span class="docs-audience">{label}</span>' if label else ""
 
 
 def prepare_picture(path: str, output: Path) -> Picture:
@@ -624,7 +636,10 @@ def render_guide(
                     if child.type == "image" and repo_path not in assets:
                         raise ValueError(f"{guide.source}: image is not in the docs asset list: {repo_path}")
                     destination = routes.get(repo_path) or assets.get(repo_path)
-                    if destination:
+                    page, section_id = SITE_PAGES.get(repo_path, ("", ""))
+                    if page and page in routes.values():
+                        href = relative_url(guide.route, page) + (f"#{section_id}" if section_id else "")
+                    elif destination:
                         path = relative_url(guide.route, destination)
                         href = urlunsplit(("", "", path, parts.query, parts.fragment))
                     else:
@@ -632,12 +647,8 @@ def render_guide(
                         href = urlunsplit((*upstream[:3], parts.query, parts.fragment))
                     child.attrSet(attr, href)
                     if child.type == "image" and pictures is not None and repo_path.startswith(f"{SCREENSHOT_DIR}/"):
-                        if repo_path in pictures and (
-                            guide.slug != "software-factory" or Path(repo_path).stem in WALKTHROUGH_SCREENSHOTS
-                        ):
+                        if repo_path in pictures:
                             child.meta["picture"] = pictures[repo_path]
-                        else:
-                            child.meta["screenshot_link"] = href
                 if child.type == "image":
                     child.attrSet("loading", "lazy")
                     child.attrSet("decoding", "async")
@@ -703,15 +714,7 @@ def render_guide(
                     tokens[i - 1].type == "paragraph_open" and tokens[i + 1].type == "paragraph_close"):
                 image = children[0]
                 picture = image.meta.get("picture")
-                screenshot_link = image.meta.get("screenshot_link")
-                if screenshot_link is not None:
-                    token.type = "docs_markup"
-                    alt = escape(inline_text(children))
-                    token.content = (
-                        f'<a href="{escape(screenshot_link)}" data-image-viewer="link" data-alt="{alt}">'
-                        f'View screenshot: {alt}</a>'
-                    )
-                elif picture is not None:
+                if picture is not None:
                     details = SCREENSHOTS.get(Path(picture.path).stem)
                     if details is not None:
                         tokens[i - 1].hidden = tokens[i + 1].hidden = True
@@ -761,9 +764,13 @@ def guide_groups(route: str, *, cards: bool) -> str:
     for guide in GUIDES:
         href = relative_url(route, guide.route)
         current = ' aria-current="page"' if guide.route == route else ""
-        link = f'<a href="{href}"{current}>{escape(guide.title)}</a>'
+        tag = "" if cards or guide.audience == "shared" else (
+            f' <span class="docs-tag">{"App" if guide.audience == "app" else "CLI"}</span>'
+        )
+        link = f'<a href="{href}"{current}>{escape(guide.title)}{tag}</a>'
         content = f'<h4>{link}</h4>{audience_badge(guide.audience)}<p>{escape(guide.description)}</p>' if cards else link
-        entry = f'<li data-doc-audience="{guide.audience}">{content}</li>'
+        # The sidebar always lists every guide, so the one being read never disappears from it.
+        entry = f'<li data-doc-audience="{guide.audience}">{content}</li>' if cards else f"<li>{content}</li>"
         groups.setdefault(guide.group, []).append(entry)
 
     heading_tag = "h3" if cards else "p"
@@ -801,6 +808,33 @@ def guide_steps(guide: Guide) -> str:
     return f'<nav class="docs-steps" aria-label="Previous and next guide">{"".join(steps)}</nav>'
 
 
+def filter_choice(name: str, legend: str, options: tuple[tuple[str, str], ...]) -> str:
+    choices = "".join(
+        f'<label><input type="radio" name="docs-{name}" value="{value}"{" checked" if value == "all" else ""}>'
+        f"<span>{label}</span></label>" for value, label in options
+    )
+    return f'<fieldset class="docs-{name}" hidden><legend>{legend}</legend><div>{choices}</div></fieldset>'
+
+
+def docs_filters(rendered: str | None, headings: list[Heading], guide: Guide | None) -> str:
+    """Offer a choice only where every option changes what the page shows."""
+    choices = []
+    audiences = {heading.audience for heading in headings}
+    if guide is None or (guide.audience == "shared" and {"app", "cli"} <= audiences):
+        legend = "Show guides for" if guide is None else "Show instructions for"
+        choices.append(filter_choice("view", legend, (("all", "All"), ("app", "App"), ("cli", "CLI"))))
+    if rendered is not None and "data-doc-os=" in rendered:
+        choices.append(filter_choice("os", "Your system", (
+            ("all", "All"), ("windows", "Windows"), ("macos", "macOS"), ("linux", "Linux"),
+        )))
+    if not choices:
+        return ""
+    return (
+        f'<div class="docs-filters">{"".join(choices)}</div>'
+        '<p class="docs-filter-note" hidden><span role="status"></span> <button type="button">Show all</button></p>'
+    )
+
+
 def docs_search_form(home: str, *, on_home: bool) -> str:
     prompt = "Try: review gates" if on_home else "Search every guide"
     context = "" if on_home else " docs-guide-search"
@@ -816,23 +850,21 @@ def docs_search_form(home: str, *, on_home: bool) -> str:
 START_HERE = """
 <section class="docs-start" aria-labelledby="docs-start-title">
   <h2 id="docs-start-title">Start here</h2>
-  <ul>
-    <li data-doc-audience="app">
-      <span class="docs-audience">App (UI)</span>
-      <h3><a href="app/index.html#servers-and-sign-in">Connect the app <span aria-hidden="true">→</span></a></h3>
-      <p>Have a server URL? Add it in the app. No server yet? <a href="demo/index.html">Try the demo</a>.</p>
+  <ol>
+    <li>
+      <h3><a href="install/index.html">Install Stedra <span aria-hidden="true">→</span></a></h3>
+      <p>Get it running with the coding agent you already use.</p>
     </li>
-    <li data-doc-audience="cli">
-      <span class="docs-audience">CLI</span>
-      <h3><a href="install/index.html#install">Install the CLI <span aria-hidden="true">→</span></a></h3>
-      <p>Install <code>sted</code> and <a href="install/index.html#quick-start">run your first build</a>.</p>
+    <li>
+      <h3><a href="first-build/index.html">Run your first build <span aria-hidden="true">→</span></a></h3>
+      <p>Describe a change, confirm the spec, get finished work.</p>
     </li>
-    <li data-doc-audience="shared">
-      <span class="docs-audience">Shared</span>
-      <h3><a href="workflow-reference/index.html#where-workflows-live">Configure a workflow <span aria-hidden="true">→</span></a></h3>
-      <p>Find workflow files, edit YAML, or review the built-in options.</p>
+    <li>
+      <h3><a href="review/index.html">Review and merge <span aria-hidden="true">→</span></a></h3>
+      <p>See what was done and bring it into your project.</p>
     </li>
-  </ul>
+  </ol>
+  <p class="docs-start-more">Just looking? <a href="demo/index.html">Try the demo</a> with sample projects, or read <a href="software-factory/index.html">how Stedra works</a>.</p>
 </section>
 """
 
@@ -854,7 +886,8 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         if repo_path.startswith(f"{SCREENSHOT_DIR}/") and Path(repo_path).stem in SCREENSHOTS:
             pictures[repo_path] = prepare_picture(site_path, output)
 
-    def write_page(route: str, title: str, description: str, content: str, *, guide: Guide | None = None) -> None:
+    def write_page(route: str, title: str, description: str, content: str, *,
+                   guide: Guide | None = None, filters: str = "") -> None:
         search = guide is None
         root = ".." if search else "../.."
         home = relative_url(route, "docs/")
@@ -869,7 +902,7 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
             breadcrumb=breadcrumb, search_form=docs_search_form(home, on_home=search),
             guide_badge=f"\n        {audience_badge(guide.audience)}" if guide is not None else "",
             search_script='\n  <script src="./search.js" defer></script>' if search else "",
-            content=content,
+            content=content, filters=filters,
         )
         destination = output / route
         destination.mkdir(exist_ok=True)
@@ -881,10 +914,11 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
     )
     write_page(
         "docs/", "Documentation",
-        "Start with the app or CLI. Find detailed references for configuration, workflows, the API, and deployment.",
+        "Install Stedra, run your first build, and look up the details when you need them.",
         search_results + START_HERE + '<section class="docs-all" aria-labelledby="docs-all-title">'
         '<h2 id="docs-all-title">Browse all guides</h2>'
         f'<div class="docs-catalogue">{guide_groups("docs/", cards=True)}</div></section>',
+        filters=docs_filters(None, [], None),
     )
     index = []
     old_questions_link = "[the Intention Foundation questions file](intention.md#the-questions-file)"
@@ -929,7 +963,7 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         )
         write_page(guide.route, guide.title, guide.description,
                    f'{toc}<div class="docs-reading"><article class="docs-content">{rendered}</article>{actions}</div>',
-                   guide=guide)
+                   guide=guide, filters=docs_filters(rendered, headings, guide))
         index.extend(sections)
 
     (docs_dir / "search-index.js").write_text(

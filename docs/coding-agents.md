@@ -60,7 +60,7 @@ All five agents can run workflows. The **New work item** drafting chat requires 
 
 ## Set the default for CLI builds
 
-[Install `sted`](../README.md#install), then open the config file listed at the top of the [CLI configuration reference](cli.md#configuration). Set `defaults.engine` to the engine ID from the table. For example, to use GitHub Copilot:
+[Install `sted`](install.md), then open the config file listed at the top of the [CLI configuration reference](cli.md#configuration). Set `defaults.engine` to the engine ID from the table. For example, to use GitHub Copilot:
 
 ```yaml
 defaults:
