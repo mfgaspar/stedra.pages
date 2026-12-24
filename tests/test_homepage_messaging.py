@@ -16,7 +16,7 @@ class HomepageMessagingTests(unittest.TestCase):
 
     def test_homepage_uses_approved_lead(self):
         self.assertIn(
-            "You set the direction and the gates. Agents do the work in between.",
+            "You set the intention. Stedra delivers reliable outcomes.",
             self.homepage,
         )
 
