@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import posixpath
 import re
 import subprocess
@@ -463,12 +464,17 @@ def render_mermaid_diagrams(markdown: str, guide: Guide, output: Path) -> dict[s
             source_path = Path(temporary) / "diagram.mmd"
             source_path.write_text(content, encoding="utf-8")
             try:
+                command = ["npm", "exec", "--", "mmdc", "--quiet"]
+                if os.environ.get("GITHUB_ACTIONS") == "true":
+                    command.extend([
+                        "--puppeteerConfigFile", str(ROOT / "scripts/puppeteer.json"),
+                    ])
+                command.extend([
+                    "--input", str(source_path), "--output", str(destination),
+                    "--configFile", str(ROOT / "scripts/mermaid.json"), "--backgroundColor", "transparent",
+                ])
                 result = subprocess.run(
-                    [
-                        "npm", "exec", "--", "mmdc", "--quiet",
-                        "--input", str(source_path), "--output", str(destination),
-                        "--configFile", str(ROOT / "scripts/mermaid.json"), "--backgroundColor", "transparent",
-                    ],
+                    command,
                     cwd=ROOT, capture_output=True, text=True, check=False,
                 )
             except FileNotFoundError as error:

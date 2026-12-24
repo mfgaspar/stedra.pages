@@ -1,3 +1,4 @@
+import json
 import subprocess
 import tempfile
 import unittest
@@ -178,6 +179,34 @@ Unix setup command.
         self.assertIn('<img src="../assets/diagrams/secure-environment-', rendered)
         self.assertNotIn('<pre><code class="language-mermaid">', rendered)
         self.assertNotIn("View the rendered diagram on GitHub", rendered)
+
+    def test_mermaid_uses_puppeteer_config_only_on_github_actions(self):
+        guide = Guide("Getting started", "install", "README.md", "Install Stedra", "Install.")
+        markdown = "## Install Stedra\n\n```mermaid\nflowchart LR\n  A --> B\n```\n"
+        commands = []
+
+        def render_svg(command, **_kwargs):
+            commands.append(command)
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>', encoding="utf-8")
+            return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            with patch("scripts.build_docs.subprocess.run", side_effect=render_svg):
+                with patch.dict("os.environ", {"GITHUB_ACTIONS": "true"}):
+                    render_mermaid_diagrams(markdown, guide, output)
+
+                github_command = commands[-1]
+                config_option = github_command.index("--puppeteerConfigFile")
+                config_path = Path(github_command[config_option + 1])
+                self.assertEqual(config_path, Path(__file__).resolve().parents[1] / "scripts" / "puppeteer.json")
+                self.assertEqual(json.loads(config_path.read_text(encoding="utf-8"))["args"], ["--no-sandbox"])
+
+                with patch.dict("os.environ", {}, clear=True):
+                    render_mermaid_diagrams(markdown, guide, output)
+
+                self.assertNotIn("--puppeteerConfigFile", commands[-1])
 
     def test_diagrams_open_in_the_viewer(self):
         guide = Guide("Guides", "intention", "docs/intention.md", "Intention", "Plan.")
