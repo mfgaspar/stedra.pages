@@ -293,7 +293,7 @@ GUIDE_SCREENSHOTS = {
         "in-app-documentation": "in-app-documentation",
         "mobile-companion": "mobile-companion",
     },
-    "install": {"open-the-app": "connect"},
+    "install": {"connect-the-app-to-the-server": "connect"},
     "first-build": {"build-it-in-the-app": "new-work-item"},
     "review": {"follow-it-in-the-app": "run-details", "decide-in-the-app": "review-gate"},
     "coding-agents": {"choose-an-agent-in-the-app": "project-settings"},
@@ -311,7 +311,7 @@ SECTION_AUDIENCES: dict[str, dict[str, Audience]] = {
         "choose-an-agent-in-the-app": "app",
         "set-the-default-for-cli-builds": "cli",
     },
-    "install": {"open-the-app": "app"},
+    "install": {"use-the-app": "app"},
     "first-build": {
         "build-it-in-the-app": "app",
         "build-it-from-the-terminal": "cli",
@@ -376,7 +376,7 @@ GUIDES = (
 # Project files the guides mention, and the page that covers the same thing for a reader of the site.
 SITE_PAGES = {
     "README.md": ("docs/install/", ""),
-    "app/README.md": ("docs/install/", "open-the-app"),
+    "app/README.md": ("docs/install/", "use-the-app"),
     "app/dev/README.md": ("docs/demo/", ""),
 }
 
@@ -740,6 +740,10 @@ def render_guide(
                     link = escape(source_url(guide.source, ref) + anchor)
                     add_markup(i + 1, f'<p class="diagram-link"><a href="{link}">View the rendered diagram on GitHub</a></p>\n')
         elif token.type == "paragraph_close" and token.level == 0:
+            # Steps come before the picture of where they lead.
+            if i + 1 == len(tokens) or tokens[i + 1].type != "ordered_list_open":
+                finish_visual(i + 1)
+        elif token.type == "ordered_list_close" and token.level == 0:
             finish_visual(i + 1)
 
     finish_visual(len(tokens))

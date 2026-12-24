@@ -277,7 +277,7 @@ Unix setup command.
         routes = {guide.source: guide.route for guide in GUIDES}
         rendered, _, _ = render_guide(markdown, guide, routes, {}, "main")
         self.assertIn('href="../install/index.html"', rendered)
-        self.assertIn('href="../install/index.html#open-the-app"', rendered)
+        self.assertIn('href="../install/index.html#use-the-app"', rendered)
         self.assertIn('href="../demo/index.html"', rendered)
 
     def test_getting_started_stays_about_getting_started(self):
@@ -303,6 +303,18 @@ Unix setup command.
         self.assertLess(rendered.index("Pick a preset."), rendered.index("<figure"))
         self.assertLess(rendered.index("</figure>"), rendered.index('id="next"'))
         self.assertIn("use Workspace to inspect the guidance", sections[0]["text"])
+
+    def test_screenshot_follows_the_steps_that_lead_to_it(self):
+        guide = Guide("Guides", "intention", "docs/intention.md", "Foundation", "Write guidance.")
+        path = f"{SCREENSHOT_DIR}/intention-foundation.png"
+        for lead in ("Do this:\n\n", ""):
+            with self.subTest(lead=lead):
+                rendered, _, _ = render_guide(
+                    f"# Foundation\n\n## Document guidance\n\n{lead}1. First.\n2. Last.\n\nAfterwards.\n",
+                    guide, {}, {path: path}, "main", pictures={path: Picture(path, 1600, 1000, ())},
+                )
+                self.assertLess(rendered.index("Last."), rendered.index("<figure"))
+                self.assertLess(rendered.index("</figure>"), rendered.index("Afterwards."))
 
     def test_workflow_guide_distinguishes_app_cli_and_shared_sections(self):
         guide = Guide("Reference", "workflow-reference", "docs/workflow-reference.md", "Workflows", "Configure workflows.")

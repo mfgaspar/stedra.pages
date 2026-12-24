@@ -12,7 +12,7 @@ flowchart LR
   Agent --> Code["Your Git repository"]
 ```
 
-**Does your team already run a Stedra server?** Then you only need [the app](#open-the-app) and the server's address.
+**Does your team already run a Stedra server?** Then you only need [the app](#use-the-app), from a [downloaded copy of Stedra](#1-install), and the server's address.
 
 ## Before you start
 
@@ -76,26 +76,33 @@ sted check
 
 It looks for Git and your agent, and tells you how to fix anything missing. When it passes, you are ready for [your first build](first-build.md).
 
-## Open the app
+## Use the app
 
-Skip this if you prefer the terminal. The app shows the same work on a screen.
+Prefer the terminal? Skip this. The app shows the same work on a screen, and it needs Stedra's server running first.
 
-1. Start Stedra's server and leave it running:
+### Start the server
 
-   ```bash
-   sted serve
-   ```
+```bash
+sted serve
+```
 
-2. In a second terminal, go to the `stedra` folder you downloaded and build the desktop app:
+Leave it running. If your team already has a server, skip this step.
 
-   ```bash
-   cd app
-   npm install
-   npm run desktop:dist
-   ```
+### Get the app
 
-3. Install the app from `app/release/` and open it.
-4. On **Connect**, add `http://127.0.0.1:8765`. For a team server, use its address and sign in when asked.
+In a second terminal, go to the `stedra` folder you downloaded and build the desktop app:
+
+```bash
+cd app
+npm install
+npm run desktop:dist
+```
+
+Then install it from `app/release/`.
+
+### Connect the app to the server
+
+Open the app and add `http://127.0.0.1:8765` on **Connect**. For a team server, use its address and sign in when asked.
 
 ## Update later
 
