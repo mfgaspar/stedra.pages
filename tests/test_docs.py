@@ -248,7 +248,9 @@ Unix setup command.
             guide, {}, {connect: connect, run: run}, "main",
             pictures={connect: Picture(connect, 1600, 900, ()), run: Picture(run, 1600, 900, ())},
         )
-        self.assertIn('<a href="../assets/stedra/connect.png">View screenshot: Add a server</a>', rendered)
+        self.assertIn(
+            '<a href="../assets/stedra/connect.png" data-image-viewer="link" data-alt="Add a server">'
+            'View screenshot: Add a server</a>', rendered)
         self.assertIn('<img src="../assets/stedra/run-details.png" alt="Follow a run"', rendered)
         self.assertEqual(rendered.count('<figure class="docs-figure">'), 1)
 

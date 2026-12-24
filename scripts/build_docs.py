@@ -706,8 +706,10 @@ def render_guide(
                 screenshot_link = image.meta.get("screenshot_link")
                 if screenshot_link is not None:
                     token.type = "docs_markup"
+                    alt = escape(inline_text(children))
                     token.content = (
-                        f'<a href="{escape(screenshot_link)}">View screenshot: {escape(inline_text(children))}</a>'
+                        f'<a href="{escape(screenshot_link)}" data-image-viewer="link" data-alt="{alt}">'
+                        f'View screenshot: {alt}</a>'
                     )
                 elif picture is not None:
                     details = SCREENSHOTS.get(Path(picture.path).stem)
