@@ -5,10 +5,17 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.build_docs import (
+    Diagram,
+    GUIDE_SCREENSHOTS,
+    GUIDES,
+    SCREENSHOTS,
+    Heading,
     SCREENSHOT_DIR,
     Guide,
     Picture,
     guide_groups,
+    guide_steps,
+    outline,
     render_guide,
     render_mermaid_diagrams,
 )
@@ -123,7 +130,7 @@ Unix setup command.
             f"# Stedra\n\n## Architecture\n\nClients connect to the server.\n\n```mermaid\n{diagram}```\n",
             guide, {}, {}, "main",
             diagrams={
-                diagram: (
+                diagram: Diagram(
                     "../assets/diagrams/system.svg",
                     "System map with clients, server, and workflow engine.",
                     "Architecture",
@@ -154,7 +161,7 @@ Unix setup command.
                 diagrams = render_mermaid_diagrams(f"## Architecture overview\n\n```mermaid\n{diagram}```\n", guide, output)
 
             self.assertIn(diagram, diagrams)
-            asset, alt, caption = diagrams[diagram]
+            asset, alt, caption = diagrams[diagram].src, diagrams[diagram].alt, diagrams[diagram].caption
             self.assertEqual(alt, "Architecture overview diagram")
             self.assertEqual(caption, "Architecture overview")
             self.assertTrue((output / "docs" / "assets" / "diagrams" / Path(asset).name).is_file())
@@ -168,6 +175,43 @@ Unix setup command.
         self.assertIn('<img src="../assets/diagrams/secure-environment-', rendered)
         self.assertNotIn('<pre><code class="language-mermaid">', rendered)
         self.assertNotIn("View the rendered diagram on GitHub", rendered)
+
+    def test_diagrams_open_in_the_viewer(self):
+        guide = Guide("Guides", "intention", "docs/intention.md", "Intention", "Plan.")
+        diagram = "flowchart LR\n  A --> B\n"
+        rendered, _, _ = render_guide(
+            f"# Intention\n\n## Publishing\n\n```mermaid\n{diagram}```\n", guide, {}, {}, "main",
+            diagrams={diagram: Diagram("../assets/diagrams/a.svg", "A leads to B.", "Publishing", 300, 80)},
+        )
+        self.assertIn(
+            '<a href="../assets/diagrams/a.svg" data-image-viewer aria-label="Enlarge diagram: Publishing">', rendered
+        )
+        self.assertIn('alt="A leads to B." width="300" height="80"', rendered)
+
+    def test_placed_screenshots_have_a_description_and_caption(self):
+        for slug, sections in GUIDE_SCREENSHOTS.items():
+            for name in sections.values():
+                with self.subTest(guide=slug, screenshot=name):
+                    self.assertTrue(SCREENSHOTS[name].alt and SCREENSHOTS[name].caption)
+
+    def test_outline_nests_subsections_under_their_section(self):
+        guide = Guide("Reference", "cli", "docs/cli.md", "CLI", "Commands.", audience="cli")
+        headings = [
+            Heading("setup", "Setup", 2, "cli"), Heading("runs", "Runs", 2, "cli"),
+            Heading("inputs", "Inputs", 3, "cli"), Heading("detail", "Detail", 4, "cli"),
+        ]
+        self.assertEqual(
+            outline(headings, guide),
+            '<li><a href="#setup">Setup</a></li>'
+            '<li><a href="#runs">Runs</a><ul><li><a href="#inputs">Inputs</a></li></ul></li>',
+        )
+
+    def test_guides_link_to_the_previous_and_next_one(self):
+        first, second, last = GUIDES[0], GUIDES[1], GUIDES[-1]
+        self.assertNotIn('rel="prev"', guide_steps(first))
+        self.assertIn(f'rel="next" href="../{second.slug}/index.html"', guide_steps(first))
+        self.assertIn(f'rel="prev" href="../{first.slug}/index.html"', guide_steps(second))
+        self.assertNotIn('rel="next"', guide_steps(last))
 
     def test_sidebar_and_catalogue_link_to_files_even_from_docs_home(self):
         for cards in (False, True):
@@ -284,18 +328,18 @@ The server provides its own reference.
 
             expected_alt = {
                 connection_diagram: (
-                    "Web and Electron clients connect to the Stedra server, which works with project "
+                    "Web and desktop apps connect to the Stedra server, which works with project "
                     "repositories, workflows, and coding-agent execution."
                 ),
                 lifecycle_diagram: (
-                    "Users connect a server, create or import work, follow a run, answer configured "
-                    "gates, and inspect changes and traceability."
+                    "Open a project, create or import work, and run a workflow. At a gate you decide and the run "
+                    "continues; at the end you inspect the result."
                 ),
             }
             self.assertEqual(set(diagrams), set(expected_alt))
             for source, alt in expected_alt.items():
                 with self.subTest(source=source):
-                    image, actual_alt, caption = diagrams[source]
+                    image, actual_alt, caption = diagrams[source].src, diagrams[source].alt, diagrams[source].caption
                     self.assertTrue(image.startswith("../assets/diagrams/app-"))
                     self.assertTrue(image.endswith(".svg"))
                     self.assertEqual(actual_alt, alt)
@@ -323,15 +367,10 @@ The server provides its own reference.
 
     def test_app_guide_screenshots_follow_their_sections(self):
         guide = Guide("Getting started", "app", "docs/app.md", "Desktop and web app", "Use the app.", audience="app")
-        placements = (
-            ("Servers and sign-in", "servers-and-sign-in", "connect"),
-            ("Projects and dashboard", "projects-and-dashboard", "projects"),
-            ("New work item", "new-work-item", "new-work-item"),
-            ("Backlog import", "backlog-import", "upstream-import"),
-            ("Intention and Foundation", "intention-and-foundation", "intention-foundation"),
-            ("Run details", "run-details", "run-details"),
-            ("Gate review", "gate-review", "review-gate"),
-            ("Workflows", "workflows", "workflows"),
+        # Every placement the build makes, so a new one is covered as soon as it is added.
+        placements = tuple(
+            (section_id.replace("-", " ").capitalize(), section_id, name)
+            for section_id, name in GUIDE_SCREENSHOTS["app"].items()
         )
         markdown = "# Desktop and web app\n\n" + "".join(
             f"## {heading}\n\nRead {heading}.\n\n" for heading, _section_id, _image in placements

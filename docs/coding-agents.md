@@ -2,6 +2,14 @@
 
 Pick an agent below and sign in where the work runs: on your machine for the CLI, or on the Stedra server for the web and desktop apps. Stedra calls the coding agent an **engine**.
 
+```mermaid
+flowchart LR
+  Install["Install the agent"] --> Sign["Sign in<br/>where work runs"]
+  Sign --> Check["sted check"]
+  Check --> App["Choose it in the app"]
+  Check --> Cli["Set the CLI default"]
+```
+
 After sign-in, [choose the agent in the app](#choose-an-agent-in-the-app) or [set the CLI default](#set-the-default-for-cli-builds).
 
 | Coding agent | Engine ID | Executable |
@@ -16,7 +24,7 @@ After sign-in, [choose the agent in the app](#choose-an-agent-in-the-app) or [se
 
 Use the `claude` executable on your `PATH`, or the copy bundled with the Claude Agent SDK. Run `claude auth login` or provide `ANTHROPIC_API_KEY` in the runtime environment.
 
-Check the setup with `sted check --engine claude`. Claude Code is the default when you have not configured another engine.
+Check the setup with `sted check --engine claude`. When you have not configured an engine, Stedra tries Claude Code first.
 
 ## GitHub Copilot
 

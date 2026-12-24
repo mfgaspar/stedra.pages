@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -25,13 +26,68 @@ Audience = Literal["shared", "app", "cli"]
 AUDIENCE_LABELS = {"shared": "Shared", "app": "App (UI)", "cli": "CLI"}
 OPERATING_SYSTEMS = {"windows", "macos", "linux"}
 MERMAID_ALT_TEXT = {
+    ("install", "Install Stedra and run your first build"): (
+        "A feature or bug is specified, planned, implemented and checked against its spec, repeating "
+        "while work remains, then becomes a branch or pull request. You can review the spec, plan and result."
+    ),
+    ("install", "Where the work ends up"): (
+        "A completed run opens a pull request when it can; otherwise it fast-forwards local main, or "
+        "stays on its branch with commands to merge."
+    ),
+    ("coding-agents", "Configure your coding agent"): (
+        "Install the agent, sign in where the work runs, check it with sted check, then choose it in "
+        "the app or the CLI configuration."
+    ),
     ("app", "How the app connects"): (
-        "Web and Electron clients connect to the Stedra server, which works with project "
+        "Web and desktop apps connect to the Stedra server, which works with project "
         "repositories, workflows, and coding-agent execution."
     ),
     ("app", "From work item to review"): (
-        "Users connect a server, create or import work, follow a run, answer configured "
-        "gates, and inspect changes and traceability."
+        "Open a project, create or import work, and run a workflow. At a gate you decide and the run "
+        "continues; at the end you inspect the result."
+    ),
+    ("app", "Servers and sign-in"): (
+        "The app asks the server for its sign-in details, you sign in through Dex, and the app sends "
+        "the id token with each request."
+    ),
+    ("app", "Set up a project"): (
+        "Register the repository, build its Intention and Foundation, configure the backlog, then launch."
+    ),
+    ("app", "The project dashboard"): (
+        "Work items move from pending or queued to running, then to needs attention, stopped, "
+        "completed, blocked or buggy. A decision or retry sets an item running again."
+    ),
+    ("app", "New work item"): (
+        "Describe the idea, answer a few questions, and confirm the title and specification. Then "
+        "add it as pending or start it now."
+    ),
+    ("app", "Choose the workflow and agent"): (
+        "Agent settings from strongest to weakest: step, workflow, work item, project default, "
+        "server default, then the first ready agent."
+    ),
+    ("app", "Backlog import"): (
+        "Each selected issue is reviewed. Ready issues are imported, those needing discussion are "
+        "clarified first, and failed checks can be retried."
+    ),
+    ("app", "Gate review"): (
+        "The run pauses, you read the evidence and decide. Approving continues the run; rejecting "
+        "aborts, skips or asks again."
+    ),
+    ("demo", "Try the demo"): (
+        "The app talks to a demo server with the real API, a scripted agent, two sample projects, "
+        "seeded work items and a sample backlog."
+    ),
+    ("intention", "How a session works"): (
+        "You describe the intention and answer the agent's questions while it updates documents. "
+        "Publishing to main makes them available to later work."
+    ),
+    ("intention", "Publishing"): (
+        "Publishing merges the session branch into local main when it merges cleanly; otherwise main "
+        "is left untouched."
+    ),
+    ("software-factory", "What the factory does"): (
+        "Set project guidance, describe the work, run a workflow, then review and learn. The cycle "
+        "repeats for each feature or bug, and new decisions update the guidance."
     ),
     ("software-factory", "2. Architecture"): (
         "Stedra system map showing the web and desktop apps, CLI, server, workflow engine, "
@@ -40,6 +96,87 @@ MERMAID_ALT_TEXT = {
     ("software-factory", "Deployment architecture"): (
         "Local demo deployment showing browser and desktop clients connecting to the API, "
         "which runs the workflow engine and uses the Stedra store and registered repositories."
+    ),
+    ("custom-workflows", "Writing workflows and hooks"): (
+        "This guide in five steps: chain skills, add a gate, allow your tools, add hooks, and loop until tests pass."
+    ),
+    ("custom-workflows", "2. Add a review gate and a model"): (
+        "After plan, the review gate either approves and continues to tasks and implement, or rejects and aborts."
+    ),
+    ("custom-workflows", "4. Add hooks"): (
+        "before_implement runs npm ci, then implement, then after_implement runs tests and a checklist, "
+        "then after_step runs the notification script."
+    ),
+    ("custom-workflows", "5. Loop until the tests pass"): (
+        "The agent changes the code and tests run. Failures repeat the change up to four tries; "
+        "passing ends as done, and still failing ends the run as failed."
+    ),
+    ("cli", "Runs"): (
+        "A run starts running, then completes, pauses, fails or is aborted. Paused and failed runs can be resumed."
+    ),
+    ("cli", "Where completed work goes"): (
+        "Every stopped run is committed on its branch. A completed run is reviewed as a pull request, "
+        "fast-forwards the default branch, or prints the commands to merge."
+    ),
+    ("api", "Sign-in"): (
+        "The client reads the server's issuer, gets an id token from Dex, and sends it to the server, "
+        "which checks it against Dex's signing keys."
+    ),
+    ("api", "Work items"): (
+        "Work-item statuses: pending, queued and started, then needs_attention, stopped, completed, blocked or buggy."
+    ),
+    ("api", "Capacity and the scheduler"): (
+        "Queued automatic items start by priority and age when a slot is free. Running items hold a "
+        "slot; paused and finished ones free it."
+    ),
+    ("api", "Example: a run with a review gate"): (
+        "You start a run, see it paused at the review gate, approve the gate, and read the costs when it ends."
+    ),
+    ("workflow-reference", "gate — ask a human"): (
+        "A gate gets its choice from an input, the terminal or a resume. Any choice but reject "
+        "continues; reject aborts, skips or pauses again."
+    ),
+    ("workflow-reference", "Hooks"): (
+        "Hook order: before_step, before the step's id, the step, after the step's id, then after_step."
+    ),
+    ("workflow-reference", "Engines and models"): (
+        "Engine settings from strongest to weakest: step or hook, workflow, the run's choice, the "
+        "configured default, then the first ready engine."
+    ),
+    ("workflow-reference", "Errors, pausing and resuming"): (
+        "Run states: created, running, then completed, paused, failed or aborted. Paused and failed "
+        "runs can be resumed or aborted."
+    ),
+    ("workflow-reference", "Built-in workflows"): (
+        "The main steps of automated, full-cycle and bugfix, with the reviews where each can wait for a person."
+    ),
+    ("deploy", "Deploy the Stedra server"): (
+        "Clients reach the server over HTTPS and sign in through Dex, backed by your identity provider. "
+        "The server keeps its data in one volume and calls model providers and the Git host."
+    ),
+    ("deploy", "Rotating secrets"): (
+        "Create the new value, update the secret, restart, check a run, then revoke the old value."
+    ),
+    ("deploy", "Several servers, one Dex"): (
+        "Two servers, each with its own data and token, share one Dex. The desktop app connects to both."
+    ),
+    ("secure-environment", "3. Architecture overview"): (
+        "User devices and the isolated agent zone both connect to the server zone over a private tailnet; "
+        "only the server zone reaches models, packages and Git."
+    ),
+    ("secure-environment", "Runner and job lifecycle"): (
+        "A runner claims a job, starts a fresh sandbox, streams its work to the server and destroys the "
+        "sandbox. A reviewer then approves or rejects."
+    ),
+    ("secure-environment", "7. Authentication and authorization"): (
+        "A person passes the tailnet, then the Stedra sign-in, then a project role check before an audited action."
+    ),
+    ("secure-environment", "9. Rollout plan"): (
+        "Three phases: private access and real sign-in, contain the agent on the server host, then a separate agent zone."
+    ),
+    ("troubleshooting", "Troubleshooting"): (
+        "Start from what you see: nothing starts, nothing connects, work is waiting, or the result is "
+        "missing, and go to the matching section."
     ),
 }
 
@@ -76,6 +213,15 @@ class Picture:
 
 
 @dataclass(frozen=True)
+class Diagram:
+    src: str
+    alt: str
+    caption: str
+    width: int = 0
+    height: int = 0
+
+
+@dataclass(frozen=True)
 class Screenshot:
     label: str
     alt: str
@@ -97,24 +243,67 @@ SCREENSHOTS = {
                                "Read the gate evidence and decision effects before choosing whether the run should continue."),
     "run-details": Screenshot("Run details", "Pipeline steps alongside execution details, verification evidence, and file changes.",
                                "Select a pipeline step to inspect what it did; compare that step's evidence with the overall run result."),
+    "new-project": Screenshot("New project", "Project setup form with its three stages at the top.",
+                              "Point Stedra at a repository on the server, or give it a Git URL to clone."),
+    "project-queue": Screenshot("Project dashboard", "Work item queue with status, stage, cost and one action per row.",
+                                "Start at the top: items that need you come first, each with its next action."),
+    "step-activity": Screenshot("Step activity", "The implement step's log above its changed files.",
+                                "Select a step on the left to see what the agent did and which files it changed."),
+    "run-history-traceability": Screenshot("Traceability", "A run's recorded events shown as JSON in a side panel.",
+                                           "Every event of the run, in order. Copy it to keep or examine it elsewhere."),
+    "integrations": Screenshot("Integrations", "A webhook connection marked Ready to import, with its field mapping.",
+                               "Test a connection here before importing; only complete ones appear in the Import tab."),
+    "audit": Screenshot("Audit trail", "Filters above a list of who did what, in which project.",
+                        "Filter to a person, project or work item, then expand an entry for its details."),
+    "project-settings": Screenshot("Project settings", "Test command, allowed tools, default engine and workflow choices.",
+                                   "These defaults apply to every work item that doesn't choose its own."),
+    "project-members": Screenshot("Members", "Two members with their roles, and the form to add another.",
+                                  "Give each person the smallest role they need; the panel explains each one."),
+    "server-settings": Screenshot("Server settings", "Server health, capacity, and the projects it holds.",
+                                  "Capacity shows the slots in use and how many runs may be active at once."),
+    "in-app-documentation": Screenshot("In-app handbook", "Handbook topics beside the Getting started guide.",
+                                       "Choose a topic on the left; start with the quickstart if you are new."),
+    "mobile-companion": Screenshot("On a phone", "Projects overview and a project's queue at phone width.",
+                                   "The overview and queue at phone width, with what needs you first."),
     "workflows": Screenshot("Workflow editor", "Read-only graph preview beside editable YAML and the step inspector.",
                              "Edit the YAML in Split view; use the graph and step inspector to check how the server interprets it."),
 }
 
-WALKTHROUGH_SCREENSHOTS = {"upstream-import", "run-details"}
+WALKTHROUGH_SCREENSHOTS = {
+    "projects", "new-work-item", "upstream-import", "intention-foundation", "review-gate", "run-details",
+    "workflows", "audit",
+}
 
 GUIDE_SCREENSHOTS = {
     "app": {
         "servers-and-sign-in": "connect",
         "projects-and-dashboard": "projects",
+        "set-up-a-project": "new-project",
+        "the-project-dashboard": "project-queue",
         "new-work-item": "new-work-item",
         "backlog-import": "upstream-import",
+        "backlog-integrations": "integrations",
         "intention-and-foundation": "intention-foundation",
         "run-details": "run-details",
+        "step-activity": "step-activity",
+        "traceability": "run-history-traceability",
         "gate-review": "review-gate",
         "workflows": "workflows",
+        "audit-trail": "audit",
+        "project-settings": "project-settings",
+        "members": "project-members",
+        "server-settings": "server-settings",
+        "in-app-documentation": "in-app-documentation",
+        "mobile-companion": "mobile-companion",
     },
+    "install": {"stedra-app": "projects"},
+    "coding-agents": {"choose-an-agent-in-the-app": "project-settings"},
+    "demo": {"seeded-work-items": "project-queue"},
     "intention": {"document-guidance": "intention-foundation"},
+    "troubleshooting": {
+        "a-run-is-paused-or-failed": "review-gate",
+        "imported-backlog-issues-do-not-appear": "integrations",
+    },
     "workflow-reference": {"editing-and-publishing-in-stedra": "workflows"},
 }
 
@@ -125,8 +314,8 @@ SECTION_AUDIENCES: dict[str, dict[str, Audience]] = {
     },
     "install": {
         "stedra-app": "app",
-        "1-intention-foundation": "app",
-        "3-delivery-compose-build": "cli",
+        "give-the-project-some-guidance-optional": "app",
+        "build-a-feature": "cli",
         "workflows": "cli",
         "by-hand": "cli",
     },
@@ -215,15 +404,15 @@ def screenshot_figure(route: str, picture: Picture, details: Screenshot, alt: st
     srcset = ", ".join(f"{escape(relative_url(route, path))} {width}w" for path, width in picture.variants)
     return (
         '<figure class="docs-figure">\n'
+        f'<a href="{full_size}" data-image-viewer aria-label="Open full size: {escape(details.label)}">\n'
         '<picture>\n'
         f'<source type="image/webp" srcset="{srcset}" '
         'sizes="auto, (max-width: 730px) 90vw, (max-width: 1280px) 67vw, 930px">\n'
         f'<img src="{full_size}" alt="{escape(alt or details.alt)}" '
         f'width="{picture.width}" height="{picture.height}" loading="lazy" decoding="async">\n'
-        '</picture>\n'
+        '</picture>\n</a>\n'
         f'<figcaption><strong>{escape(details.label)}</strong> '
-        f'<span class="docs-figure-label">Demo screenshot</span><br>{escape(details.caption)} '
-        f'<a href="{full_size}" data-image-viewer aria-label="Open full size: {escape(details.label)}">Open full size</a></figcaption>\n'
+        f'<span class="docs-figure-label">Demo screenshot</span><br>{escape(details.caption)}</figcaption>\n'
         '</figure>\n'
     )
 
@@ -237,45 +426,65 @@ def inline_text(tokens: list[Token]) -> str:
     )
 
 
-def render_mermaid_diagrams(markdown: str, guide: Guide, output: Path) -> dict[str, tuple[str, str, str]]:
+def diagram_size(svg: str) -> tuple[int, int]:
+    box = re.search(r'<svg\b[^>]*\bviewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"', svg)
+    return (round(float(box[1])), round(float(box[2]))) if box else (0, 0)
+
+
+def render_mermaid_diagrams(markdown: str, guide: Guide, output: Path) -> dict[str, Diagram]:
     tokens = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"]).parse(markdown)
-    diagrams = {}
+    fences = []
     heading = guide.title
     for index, token in enumerate(tokens):
-        if token.type == "heading_open":
+        if token.type == "heading_open" and token.tag != "h1":
             heading = inline_text(tokens[index + 1].children or []).strip()
         elif token.type == "fence" and token.info.strip() == "mermaid":
-            digest = hashlib.sha256(token.content.encode("utf-8")).hexdigest()[:16]
-            asset_path = f"docs/assets/diagrams/{guide.slug}-{digest}.svg"
-            destination = output / asset_path
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(prefix="stedra-mermaid-") as temporary:
-                source_path = Path(temporary) / "diagram.mmd"
-                source_path.write_text(token.content, encoding="utf-8")
-                try:
-                    result = subprocess.run(
-                        [
-                            "npm", "exec", "--", "mmdc", "--quiet",
-                            "--input", str(source_path), "--output", str(destination),
-                            "--theme", "neutral", "--backgroundColor", "transparent",
-                        ],
-                        cwd=ROOT, capture_output=True, text=True, check=False,
-                    )
-                except FileNotFoundError as error:
-                    raise ValueError(
-                        "Mermaid rendering requires Node.js and the project dependencies; run `npm ci`."
-                    ) from error
-            if result.returncode:
-                detail = (result.stderr or result.stdout).strip()
-                raise ValueError(f"{guide.source}: Mermaid diagram under {heading!r} failed to render: {detail}")
-            if not destination.is_file() or not destination.read_text(encoding="utf-8").lstrip().startswith("<svg"):
-                raise ValueError(f"{guide.source}: Mermaid renderer did not produce an SVG for {heading!r}.")
-            diagrams[token.content] = (
-                relative_url(guide.route, asset_path),
-                MERMAID_ALT_TEXT.get((guide.slug, heading), f"{heading} diagram"),
-                heading,
+            fences.append((heading, token.content))
+
+    def render(fence: tuple[str, str]) -> Diagram:
+        heading, content = fence
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
+        asset_path = f"docs/assets/diagrams/{guide.slug}-{digest}.svg"
+        destination = output / asset_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="stedra-mermaid-") as temporary:
+            source_path = Path(temporary) / "diagram.mmd"
+            source_path.write_text(content, encoding="utf-8")
+            try:
+                result = subprocess.run(
+                    [
+                        "npm", "exec", "--", "mmdc", "--quiet",
+                        "--input", str(source_path), "--output", str(destination),
+                        "--configFile", str(ROOT / "scripts/mermaid.json"), "--backgroundColor", "transparent",
+                    ],
+                    cwd=ROOT, capture_output=True, text=True, check=False,
+                )
+            except FileNotFoundError as error:
+                raise ValueError(
+                    "Mermaid rendering requires Node.js and the project dependencies; run `npm ci`."
+                ) from error
+        if result.returncode:
+            detail = (result.stderr or result.stdout).strip()
+            raise ValueError(f"{guide.source}: Mermaid diagram under {heading!r} failed to render: {detail}")
+        if not destination.is_file() or not destination.read_text(encoding="utf-8").lstrip().startswith("<svg"):
+            raise ValueError(f"{guide.source}: Mermaid renderer did not produce an SVG for {heading!r}.")
+        svg = destination.read_text(encoding="utf-8")
+        width, height = diagram_size(svg)
+        if width:
+            # Its own size, so the page can reserve the space and never blow a small diagram up.
+            destination.write_text(
+                re.sub(r'(<svg\b[^>]*?) width="100%"', rf'\1 width="{width}" height="{height}"', svg, count=1),
+                encoding="utf-8",
             )
-    return diagrams
+        return Diagram(
+            relative_url(guide.route, asset_path),
+            MERMAID_ALT_TEXT.get((guide.slug, heading), f"{heading} diagram"),
+            heading, width, height,
+        )
+
+    # Each diagram starts its own headless browser, so only a few run at once.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return {content: result for (_, content), result in zip(fences, pool.map(render, fences))}
 
 
 def remove_workflow_outline(tokens: list[Token]) -> list[Token]:
@@ -344,7 +553,7 @@ def prepare_os_markers(tokens: list[Token], source: str) -> list[Token]:
 def render_guide(
     markdown: str, guide: Guide, routes: dict[str, str], assets: dict[str, str], ref: str,
     *, pictures: dict[str, Picture] | None = None,
-    diagrams: dict[str, tuple[str, str, str]] | None = None,
+    diagrams: dict[str, Diagram] | None = None,
 ) -> tuple[str, list[Heading], list[dict[str, object]]]:
     md = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
     md.renderer.rules["html_block"] = md.renderer.rules["html_inline"] = lambda *_: ""
@@ -512,11 +721,13 @@ def render_guide(
             if token.info.strip() == "mermaid":
                 diagram = (diagrams or {}).get(token.content)
                 if diagram is not None:
-                    src, alt, caption = diagram
+                    src, caption = diagram.src, diagram.caption
+                    size = f' width="{diagram.width}" height="{diagram.height}"' if diagram.width else ""
                     token.type = "docs_markup"
                     token.content = (
                         '<figure class="docs-diagram">'
-                        f'<img src="{escape(src)}" alt="{escape(alt)}" loading="lazy" decoding="async">'
+                        f'<a href="{escape(src)}" data-image-viewer aria-label="Enlarge diagram: {escape(caption)}">'
+                        f'<img src="{escape(src)}" alt="{escape(diagram.alt)}"{size} loading="lazy" decoding="async"></a>'
                         f'<figcaption>{escape(caption)}</figcaption></figure>\n'
                     )
                 else:
@@ -558,6 +769,34 @@ def guide_groups(route: str, *, cards: bool) -> str:
         f'<div><{heading_tag}>{escape(group)}</{heading_tag}><ul>{"".join(entries)}</ul></div>'
         for group, entries in groups.items()
     )
+
+
+def outline(headings: list[Heading], guide: Guide) -> str:
+    """Sections, each holding its subsections; the page opens the one being read."""
+    entries: list[tuple[str, list[str]]] = []
+    for heading in headings:
+        audience = f' data-doc-audience="{heading.audience}"' if guide.audience == "shared" else ""
+        entry = f'<li{audience}><a href="#{quote(heading.id)}">{escape(heading.text)}</a>'
+        if heading.level == 2:
+            entries.append((entry, []))
+        elif heading.level == 3 and entries:
+            entries[-1][1].append(f"{entry}</li>")
+    return "".join(
+        entry + (f'<ul>{"".join(children)}</ul>' if children else "") + "</li>" for entry, children in entries
+    )
+
+
+def guide_steps(guide: Guide) -> str:
+    position = GUIDES.index(guide)
+    steps = []
+    for label, side, index in (("Previous", "prev", position - 1), ("Next", "next", position + 1)):
+        if 0 <= index < len(GUIDES):
+            other = GUIDES[index]
+            steps.append(
+                f'<a class="docs-step docs-step-{side}" rel="{side}" href="{relative_url(guide.route, other.route)}">'
+                f'<span>{label}</span><strong>{escape(other.title)}</strong></a>'
+            )
+    return f'<nav class="docs-steps" aria-label="Previous and next guide">{"".join(steps)}</nav>'
 
 
 def docs_search_form(home: str, *, on_home: bool) -> str:
@@ -673,17 +912,7 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         rendered, headings, sections = render_guide(
             markdown, guide, routes, assets, ref, pictures=pictures, diagrams=diagrams,
         )
-        toc_links = []
-        for heading in headings:
-            subsection = guide.slug == "workflow-reference" and heading.id in {"step-types", "step-outputs"}
-            if heading.level != 2 and not subsection:
-                continue
-            audience = f' data-doc-audience="{heading.audience}"' if guide.audience == "shared" else ""
-            indent = ' class="docs-toc-subsection"' if subsection else ""
-            toc_links.append(
-                f'<li{audience}{indent}><a href="#{quote(heading.id)}">{escape(heading.text)}</a></li>'
-            )
-        links = "".join(toc_links)
+        links = outline(headings, guide)
         toc = (
             '<details class="docs-toc" open><summary>On this page</summary>'
             f'<nav aria-label="On this page"><ul>{links}</ul></nav></details>'
@@ -692,9 +921,9 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         if not guide.site_owned:
             origin = escape(source_url(guide.source, ref))
             source_link = f'<a href="{origin}">View source on GitHub ↗</a>'
-        actions = (
+        actions = guide_steps(guide) + (
             '<nav class="docs-actions" aria-label="Guide links">'
-            f'<a href="#main">Back to top ↑</a><a href="../index.html">All guides</a>{source_link}</nav>'
+            f'<a href="../index.html">All guides</a>{source_link}</nav>'
         )
         write_page(guide.route, guide.title, guide.description,
                    f'{toc}<div class="docs-reading"><article class="docs-content">{rendered}</article>{actions}</div>',
@@ -705,6 +934,6 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         "globalThis.stedraDocsIndex = " + json.dumps(index, separators=(",", ":")) + ";\n",
         encoding="utf-8",
     )
-    for name in ("docs.css", "search.js", "docs-view.js", "image-viewer.js"):
+    for name in ("docs.css", "search.js", "docs-view.js", "image-viewer.js", "reading.js"):
         copy2(ROOT / "docs" / name, docs_dir / name)
     return ["docs/", *(guide.route for guide in GUIDES)]

@@ -1,0 +1,29 @@
+{
+  "theme": "base",
+  "fontFamily": "Helvetica, Arial, sans-serif",
+  "themeVariables": {
+    "fontFamily": "Helvetica, Arial, sans-serif",
+    "fontSize": "16px",
+    "background": "#ffffff",
+    "primaryColor": "#f7f6f1",
+    "primaryTextColor": "#0e0e14",
+    "primaryBorderColor": "#0e0e14",
+    "secondaryColor": "#efede5",
+    "tertiaryColor": "#ffffff",
+    "tertiaryBorderColor": "#b9b7ad",
+    "lineColor": "#4b4b55",
+    "textColor": "#0e0e14",
+    "clusterBkg": "#ffffff",
+    "clusterBorder": "#b9b7ad",
+    "edgeLabelBackground": "#ffffff",
+    "noteBkgColor": "#efede5",
+    "noteBorderColor": "#b9b7ad"
+  },
+  "sequence": {
+    "wrap": true,
+    "width": 170,
+    "actorMargin": 36,
+    "messageFontSize": 15,
+    "actorFontSize": 15
+  }
+}
