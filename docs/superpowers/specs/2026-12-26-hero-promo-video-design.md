@@ -7,6 +7,7 @@ Add the supplied Stedra promo video to the homepage so visitors can watch it wit
 ## Goals and non-goals
 
 - Place the video after the coding-engine strip and before the workflow section.
+- Introduce it with a short heading and one sentence of context above the player.
 - Keep the interactive run demo in the hero.
 - Use native video controls, do not autoplay, and set `preload="none"` so the 11 MB file is not fetched until requested.
 - Show a poster generated from the supplied video's opening frame until playback starts.
@@ -17,9 +18,12 @@ Add the supplied Stedra promo video to the homepage so visitors can watch it wit
 
 - **Below the coding-engine strip (chosen):** keeps the hero and interactive demo together, then introduces the promo before the workflow.
 - **Inline in the hero:** makes the promo more immediate but lengthens the hero and pushes the engine strip lower.
+- **Heading and sentence above the player (chosen):** gives the video its own context without turning it into another hero or adding a long block of copy.
+- **Caption only:** lighter, but leaves the section feeling like a standalone player.
 
 ## Constraints and decisions
 
+- Use the proposed intro copy: heading "See Stedra in action." and sentence "Watch how Stedra keeps people in control while coding agents turn clear intent into changes checked against your spec." The heading-and-sentence treatment is selected; the exact copy remains subject to review.
 - The source is a 1920×1080, 62-second MP4 with AAC audio. No caption sidecar was supplied; the user chose to publish without captions.
 - The static-site builder copies `assets/` into its output, so it must also copy this source video to the output's `assets/` directory.
 - Keep source and build code in this repository's `main`; publish only the generated static artifact to `mfgaspar/stedra`'s `pages` branch. Run tests and build before publishing, then verify the branch artifact and Pages deployment.

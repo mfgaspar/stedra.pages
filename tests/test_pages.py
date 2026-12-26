@@ -51,16 +51,31 @@ class PagesTests(unittest.TestCase):
         demo_position = homepage.index('<figure class="run"')
         engines_position = homepage.index('<div class="engines">')
         engines_end = homepage.index(
-            '    </div>\n\n    <figure class="promo-video wrap">',
+            '    </div>\n\n    <section class="section promo-section" aria-labelledby="promo-title">',
             engines_position,
         )
+        promo_section_position = homepage.index(
+            '<section class="section promo-section" aria-labelledby="promo-title">'
+        )
+        heading = '<h2 id="promo-title">See Stedra in action.</h2>'
+        description = (
+            "<p>Watch how Stedra keeps people in control while coding agents turn "
+            "clear intent into changes checked against your spec.</p>"
+        )
+        heading_position = homepage.index(heading)
+        description_position = homepage.index(description)
         self.assertIn('class="promo-video wrap"', homepage)
         video_position = homepage.index('<figure class="promo-video wrap">')
         workflow_position = homepage.index('<section class="section wrap" id="workflow"')
 
         self.assertLess(demo_position, engines_position)
         self.assertLess(engines_end, video_position)
+        self.assertLess(promo_section_position, heading_position)
+        self.assertLess(heading_position, description_position)
+        self.assertLess(description_position, video_position)
         self.assertLess(video_position, workflow_position)
+        self.assertEqual(homepage.count(heading), 1)
+        self.assertEqual(homepage.count(description), 1)
         self.assertIn("data-run-demo", homepage[demo_position:])
 
     def test_homepage_video_is_click_to_play(self):
