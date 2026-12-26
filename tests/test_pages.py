@@ -45,6 +45,52 @@ class PagesTests(unittest.TestCase):
             homepage,
         )
 
+    def test_homepage_video_precedes_run_demo(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn('class="hero-video"', homepage)
+        video_position = homepage.index('class="hero-video"')
+        demo_position = homepage.index('<figure class="run"')
+        self.assertLess(video_position, demo_position)
+        self.assertIn("data-run-demo", homepage[demo_position:])
+
+    def test_homepage_video_is_click_to_play(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        video = re.search(r"<video\b([^>]*)>", homepage)
+
+        self.assertIsNotNone(video)
+        attributes = video.group(1)
+        self.assertIn("controls", attributes)
+        self.assertIn('preload="none"', attributes)
+        self.assertNotRegex(attributes, r"\bautoplay\b")
+
+    def test_homepage_video_has_accessible_name(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        video = re.search(r"<video\b([^>]*)>", homepage)
+
+        self.assertIsNotNone(video)
+        self.assertIn('aria-label="Stedra promo video"', video.group(1))
+        self.assertIn("controls", video.group(1))
+
+    def test_homepage_video_has_poster(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        video = re.search(r"<video\b([^>]*)>", homepage)
+
+        self.assertIsNotNone(video)
+        self.assertIn('poster="./assets/stedra_hero_promo_poster.jpg"', video.group(1))
+
+    def test_homepage_video_declares_intrinsic_dimensions(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        video = re.search(r"<video\b([^>]*)>", homepage)
+        stylesheet = (ROOT / "styles.css").read_text(encoding="utf-8")
+
+        self.assertIsNotNone(video)
+        self.assertIn('width="1920"', video.group(1))
+        self.assertIn('height="1080"', video.group(1))
+        video_rule = stylesheet.split(".hero-video video {", 1)[1].split("}", 1)[0]
+        self.assertIn("width: 100%;", video_rule)
+        self.assertIn("height: auto;", video_rule)
+
     def test_build_publishes_every_script_the_pages_load(self):
         build = (ROOT / "scripts/build_pages.py").read_text(encoding="utf-8")
         pages = (ROOT / "index.html").read_text(encoding="utf-8") + (
