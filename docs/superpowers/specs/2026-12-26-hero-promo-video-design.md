@@ -6,7 +6,8 @@ Add the supplied Stedra promo video to the homepage so visitors can watch it wit
 
 ## Goals and non-goals
 
-- Place the video in the hero, after the intro and calls to action and before the run demo.
+- Place the video after the coding-engine strip and before the workflow section.
+- Keep the interactive run demo in the hero.
 - Use native video controls, do not autoplay, and set `preload="none"` so the 11 MB file is not fetched until requested.
 - Show a poster generated from the supplied video's opening frame until playback starts.
 - Keep the source video and derived poster in `marketing/videos/produced/`; include both under `assets/` in the generated Pages artifact.
@@ -14,8 +15,8 @@ Add the supplied Stedra promo video to the homepage so visitors can watch it wit
 
 ## Approaches
 
-- **Inline in the hero (chosen):** most visible and matches the supplied hero promo; makes the hero taller. A poster avoids showing an empty frame before playback.
-- **After the workflow section:** keeps the hero compact but gives the promo less prominence.
+- **Below the coding-engine strip (chosen):** keeps the hero and interactive demo together, then introduces the promo before the workflow.
+- **Inline in the hero:** makes the promo more immediate but lengthens the hero and pushes the engine strip lower.
 
 ## Constraints and decisions
 

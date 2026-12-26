@@ -21,7 +21,7 @@
 
 - Build output omits or changes the source MP4 — `test_build_copies_promo_video_to_assets` compares the generated asset bytes with the source.
 - Build output omits or changes the opening-frame poster — `test_build_copies_promo_poster_to_assets` compares the generated poster bytes with its source.
-- Video placement displaces or follows the existing demo — `test_homepage_video_precedes_run_demo` checks their order and that the demo remains.
+- Video placement leaves the interactive demo in the hero and follows the engine strip — `test_homepage_video_follows_engines_section` checks the order.
 - Video begins or downloads before a visitor asks — `test_homepage_video_is_click_to_play` checks controls, `preload="none"`, and absence of autoplay.
 - Native controls lack an accessible name — `test_homepage_video_has_accessible_name` checks the player label and controls.
 - The poster is unavailable or doesn't hold the video's aspect ratio — `test_homepage_video_has_poster` checks its published URL; `test_homepage_video_declares_intrinsic_dimensions` checks 1920×1080 dimensions and the responsive CSS rule.
@@ -32,11 +32,11 @@
 
 **Files:**
 - Modify: `scripts/build_pages.py` — copy the supplied MP4 into the generated `assets/` directory.
-- Modify: `index.html` — place the labeled video player and opening-frame poster after `.hero-lead` and before `.run`.
+- Modify: `index.html` — place the labeled video player and opening-frame poster after the coding-engine strip and before the workflow section.
 - Modify: `styles.css` — style a responsive 16:9 player consistent with the existing hero.
 - Create: `marketing/videos/produced/stedra_hero_promo_poster.jpg` — poster extracted from the MP4 opening frame.
 - Create: `tests/test_build_pages.py` — exercise the real build function with docs rendering mocked and assert byte-for-byte video and poster copying.
-- Modify: `tests/test_pages.py` — assert player order, controls, accessible name, poster path, no autoplay, no preload, and intrinsic dimensions.
+- Modify: `tests/test_pages.py` — assert player placement, controls, accessible name, poster path, no autoplay, no preload, and intrinsic dimensions.
 - Include: `marketing/videos/produced/stedra_hero_promo_1080p.mp4` — already supplied in the worktree.
 
 **Interfaces:**
@@ -44,10 +44,10 @@
 - Produces: Generated player source `./assets/stedra_hero_promo_1080p.mp4` with poster `./assets/stedra_hero_promo_poster.jpg`; both files are copied to generated `assets/`.
 
 - [x] **Step 1: Generate the poster from the MP4 opening frame.** Save an optimized JPEG as `marketing/videos/produced/stedra_hero_promo_poster.jpg`.
-- [x] **Step 2: Write failing build and homepage tests.** Add `test_build_copies_promo_video_to_assets`, `test_build_copies_promo_poster_to_assets`, `test_homepage_video_precedes_run_demo`, `test_homepage_video_is_click_to_play`, `test_homepage_video_has_accessible_name`, `test_homepage_video_has_poster`, and `test_homepage_video_declares_intrinsic_dimensions`.
+- [x] **Step 2: Write failing build and homepage tests.** Add `test_build_copies_promo_video_to_assets`, `test_build_copies_promo_poster_to_assets`, `test_homepage_video_follows_engines_section`, `test_homepage_video_is_click_to_play`, `test_homepage_video_has_accessible_name`, `test_homepage_video_has_poster`, and `test_homepage_video_declares_intrinsic_dimensions`.
 - [x] **Step 3: Run the focused tests and confirm they fail for the missing asset copies and player.** Run `python3 -m unittest discover -s tests -p 'test_build_pages.py'` and `python3 -m unittest discover -s tests -p 'test_pages.py'`.
 - [x] **Step 4: Copy the video and poster in `scripts/build_pages.py`.** After copying `assets/`, use `copy2` to place both files from `marketing/videos/produced/` into `output / "assets/"`.
-- [x] **Step 5: Add the player and poster in `index.html` and responsive styling in `styles.css`.** Use native `controls`, `preload="none"`, `playsinline`, `aria-label="Stedra promo video"`, `poster="./assets/stedra_hero_promo_poster.jpg"`, and `width="1920"` / `height="1080"`; do not add autoplay or an unsupplied caption track. Keep the player before the unchanged interactive run figure.
+- [x] **Step 5: Add the player and poster in `index.html` and responsive styling in `styles.css`.** Use native `controls`, `preload="none"`, `playsinline`, `aria-label="Stedra promo video"`, `poster="./assets/stedra_hero_promo_poster.jpg"`, and `width="1920"` / `height="1080"`; do not add autoplay or an unsupplied caption track. Keep the player after the coding-engine strip and before the workflow.
 - [x] **Step 6: Run focused tests and then the complete site tests.** Run both focused commands from Step 3, then `python3 -m unittest discover -s tests`; all must pass.
 
 ### Task 2: Build, commit, publish, and verify

@@ -45,13 +45,22 @@ class PagesTests(unittest.TestCase):
             homepage,
         )
 
-    def test_homepage_video_precedes_run_demo(self):
+    def test_homepage_video_follows_engines_section(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
-        self.assertIn('class="hero-video"', homepage)
-        video_position = homepage.index('class="hero-video"')
         demo_position = homepage.index('<figure class="run"')
-        self.assertLess(video_position, demo_position)
+        engines_position = homepage.index('<div class="engines">')
+        engines_end = homepage.index(
+            '    </div>\n\n    <figure class="promo-video wrap">',
+            engines_position,
+        )
+        self.assertIn('class="promo-video wrap"', homepage)
+        video_position = homepage.index('<figure class="promo-video wrap">')
+        workflow_position = homepage.index('<section class="section wrap" id="workflow"')
+
+        self.assertLess(demo_position, engines_position)
+        self.assertLess(engines_end, video_position)
+        self.assertLess(video_position, workflow_position)
         self.assertIn("data-run-demo", homepage[demo_position:])
 
     def test_homepage_video_is_click_to_play(self):
@@ -87,7 +96,8 @@ class PagesTests(unittest.TestCase):
         self.assertIsNotNone(video)
         self.assertIn('width="1920"', video.group(1))
         self.assertIn('height="1080"', video.group(1))
-        video_rule = stylesheet.split(".hero-video video {", 1)[1].split("}", 1)[0]
+        self.assertIn(".promo-video video {", stylesheet)
+        video_rule = stylesheet.split(".promo-video video {", 1)[1].split("}", 1)[0]
         self.assertIn("width: 100%;", video_rule)
         self.assertIn("height: auto;", video_rule)
 
