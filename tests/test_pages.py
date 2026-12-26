@@ -78,15 +78,21 @@ class PagesTests(unittest.TestCase):
         self.assertEqual(homepage.count(description), 1)
         self.assertIn("data-run-demo", homepage[demo_position:])
 
-    def test_homepage_video_is_click_to_play(self):
+    def test_homepage_video_keeps_native_controls_and_starts_muted(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
         video = re.search(r"<video\b([^>]*)>", homepage)
 
         self.assertIsNotNone(video)
         attributes = video.group(1)
         self.assertIn("controls", attributes)
+        self.assertIn("muted", attributes)
         self.assertIn('preload="none"', attributes)
         self.assertNotRegex(attributes, r"\bautoplay\b")
+
+    def test_homepage_video_removes_generic_caption(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+
+        self.assertNotIn("<figcaption>Stedra hero promo video.</figcaption>", homepage)
 
     def test_homepage_video_has_accessible_name(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -123,7 +129,10 @@ class PagesTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
         scripts = set(re.findall(r'<script src="(?:\.|\$root)/([\w-]+\.js)"', pages))
-        self.assertEqual(scripts, {"site.js", "run-demo.js", "motion.js", "external-links.js"})
+        self.assertEqual(
+            scripts,
+            {"site.js", "run-demo.js", "motion.js", "promo-video.js", "external-links.js"},
+        )
         for script in scripts:
             self.assertIn(f'"{script}"', build)
 
