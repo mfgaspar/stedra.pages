@@ -17,6 +17,7 @@ from scripts.build_docs import (
     SCREENSHOT_DIR,
     Guide,
     Picture,
+    build_docs,
     guide_groups,
     guide_steps,
     outline,
@@ -26,6 +27,33 @@ from scripts.build_docs import (
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_generated_documentation_pages_include_social_preview_metadata(self):
+        guide = next(guide for guide in GUIDES if guide.slug == "troubleshooting")
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "source"
+            (source / "docs").mkdir(parents=True)
+            (source / "docs/openapi.json").write_text("{}", encoding="utf-8")
+            output = Path(temporary) / "site"
+            output.mkdir()
+
+            with (
+                patch("scripts.build_docs.GUIDES", (guide,)),
+                patch("scripts.build_docs.render_mermaid_diagrams", return_value={}),
+                patch("scripts.build_docs.render_guide", return_value=("", [], [])),
+            ):
+                build_docs(source, "main", output, "https://example.test/stedra/")
+
+            social_image = "https://example.test/stedra/assets/stedra_github_social_preview.png"
+            for page_path in ("docs/index.html", guide.route + "index.html"):
+                with self.subTest(page=page_path):
+                    page = (output / page_path).read_text(encoding="utf-8").split("</head>", 1)[0]
+                    self.assertIn(f'<meta property="og:image" content="{social_image}">', page)
+                    self.assertIn(f'<meta name="twitter:image" content="{social_image}">', page)
+                    self.assertIn('<meta property="og:image:width" content="1280">', page)
+                    self.assertIn('<meta property="og:image:height" content="640">', page)
+                    self.assertIn('<meta property="og:image:alt" content="Stedra social preview: reliable AI coding, human on the loop.">', page)
+                    self.assertIn('<meta name="twitter:image:alt" content="Stedra social preview: reliable AI coding, human on the loop.">', page)
+
     def test_markdown_preserves_sections_and_rewrites_project_links(self):
         guide = Guide("Getting started", "install", "README.md", "Install", "Install Stedra.")
         rendered, headings, sections = render_guide(

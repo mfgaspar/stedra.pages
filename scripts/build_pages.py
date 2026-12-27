@@ -24,14 +24,17 @@ def build(base_url: str, output: Path, docs_source: Path, docs_ref: str) -> None
         raise ValueError("Pages base URL must be an absolute HTTPS site URL.")
 
     canonical = base_url.rstrip("/") + "/"
-    image = canonical + "assets/project-queue.png"
+    image = canonical + "assets/stedra_github_social_preview.png"
+    image_alt = "Stedra social preview: reliable AI coding, human on the loop."
     metadata = (
         f'<link rel="canonical" href="{escape(canonical)}">\n'
         f'  <meta property="og:url" content="{escape(canonical)}">\n'
         f'  <meta property="og:image" content="{escape(image)}">\n'
-        '  <meta property="og:image:width" content="1600">\n'
-        '  <meta property="og:image:height" content="900">\n'
-        '  <meta property="og:image:alt" content="Stedra project dashboard with a demo work queue.">'
+        '  <meta property="og:image:width" content="1280">\n'
+        '  <meta property="og:image:height" content="640">\n'
+        f'  <meta property="og:image:alt" content="{escape(image_alt)}">\n'
+        f'  <meta name="twitter:image" content="{escape(image)}">\n'
+        f'  <meta name="twitter:image:alt" content="{escape(image_alt)}">'
     )
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     if index.count(URL_METADATA) != 1:

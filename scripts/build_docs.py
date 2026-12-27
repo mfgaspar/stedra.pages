@@ -907,6 +907,8 @@ def build_docs(source: Path, ref: str, output: Path, canonical: str) -> list[str
         )
         html = template.substitute(
             title=escape(title), description=escape(description), canonical=escape(canonical + route),
+            social_image=escape(canonical + "assets/stedra_github_social_preview.png"),
+            social_alt=escape("Stedra social preview: reliable AI coding, human on the loop."),
             root=root, docs_home=home, side_nav=guide_groups(route, cards=False),
             guide_class="" if search else " docs-guide",
             breadcrumb=breadcrumb, search_form=docs_search_form(home, on_home=search),
