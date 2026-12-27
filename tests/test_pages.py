@@ -146,10 +146,29 @@ class PagesTests(unittest.TestCase):
     def test_quickstart_copy_buttons_show_accessible_icons(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
-        self.assertEqual(homepage.count('class="copy-button"'), 2)
-        self.assertEqual(homepage.count('<svg aria-hidden="true" viewBox="0 0 24 24">'), 2)
-        self.assertIn('aria-label="Copy install commands"', homepage)
-        self.assertIn('aria-label="Copy build commands"', homepage)
+        self.assertEqual(homepage.count('class="copy-button"'), 1)
+        self.assertEqual(homepage.count('<svg aria-hidden="true" viewBox="0 0 24 24">'), 1)
+        self.assertIn('aria-label="Copy server command"', homepage)
+
+    def test_quickstart_installs_server_and_opens_web_app(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        quickstart_start = homepage.index('id="quickstart"')
+        quickstart_end = homepage.index("</section>", quickstart_start)
+        quickstart = homepage[quickstart_start:quickstart_end]
+        install_guide = (ROOT / "docs/install.md").read_text(encoding="utf-8")
+
+        self.assertIn('href="https://github.com/mfgaspar/stedra/releases"', quickstart)
+        self.assertIn("Download latest release", quickstart)
+        self.assertIn("Server package", quickstart)
+        self.assertIn("./_site/docs/coding-agents/index.html", quickstart)
+        self.assertIn("./sted serve", quickstart)
+        self.assertIn("http://127.0.0.1:8765", quickstart)
+        self.assertNotIn("git clone", quickstart)
+        self.assertIn("./sted serve", install_guide)
+        self.assertIn(r".\sted.exe serve", install_guide)
+        self.assertIn("http://127.0.0.1:8765", install_guide)
+        self.assertIn("Keep the `_internal` folder beside the executable", install_guide)
+        self.assertIn("Advanced: install from a source checkout", install_guide)
 
 
 if __name__ == "__main__":
