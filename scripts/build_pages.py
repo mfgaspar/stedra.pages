@@ -52,8 +52,8 @@ def build(base_url: str, output: Path, docs_source: Path, docs_ref: str) -> None
         copy2(ROOT / name, output / name)
     copytree(ROOT / "assets", output / "assets")
     copy2(
-        ROOT / "marketing/videos/produced/stedra_hero_promo_1080p.mp4",
-        output / "assets/stedra_hero_promo_1080p.mp4",
+        ROOT / "marketing/videos/produced/stedra_hero_promo_1080p-animated_female.mp4",
+        output / "assets/stedra_hero_promo_1080p-animated_female.mp4",
     )
     copy2(
         ROOT / "marketing/videos/produced/stedra_hero_promo_poster.jpg",

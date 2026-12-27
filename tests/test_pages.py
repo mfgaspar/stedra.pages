@@ -89,6 +89,13 @@ class PagesTests(unittest.TestCase):
         self.assertIn('preload="none"', attributes)
         self.assertNotRegex(attributes, r"\bautoplay\b")
 
+    def test_homepage_video_uses_animated_female_asset(self):
+        homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+        asset_url = "./assets/stedra_hero_promo_1080p-animated_female.mp4"
+
+        self.assertEqual(homepage.count(asset_url), 2)
+        self.assertNotIn("./assets/stedra_hero_promo_1080p.mp4", homepage)
+
     def test_homepage_video_removes_generic_caption(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
