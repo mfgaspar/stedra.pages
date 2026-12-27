@@ -294,7 +294,7 @@ GUIDE_SCREENSHOTS = {
         "in-app-documentation": "in-app-documentation",
         "mobile-companion": "mobile-companion",
     },
-    "install": {"connect-the-app-to-the-server": "connect"},
+    "install": {"get-the-desktop-app": "connect"},
     "first-build": {"build-it-in-the-app": "new-work-item"},
     "review": {"follow-it-in-the-app": "run-details", "decide-in-the-app": "review-gate"},
     "coding-agents": {"choose-an-agent-in-the-app": "project-settings"},
