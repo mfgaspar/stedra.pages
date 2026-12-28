@@ -17,6 +17,8 @@ Not installed yet? [Install Stedra](install.md) first. Want to look around witho
 
 ## Add your project
 
+**Before you start:** The project you add must already be a Git repository. Stedra uses Git branches and worktrees to keep each run isolated.
+
 In your project's folder, run:
 
 ```bash
