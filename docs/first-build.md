@@ -17,15 +17,21 @@ Not installed yet? [Install Stedra](install.md) first. Want to look around witho
 
 ## Add your project
 
-**Before you start:** The project you add must already be a Git repository. Stedra uses Git branches and worktrees to keep each run isolated.
+**Before you start:** The project you add must already be a Git repository. Run `sted init` from your local clone of the GitHub project you want Stedra to work on. This prepares and registers that checkout; it does not create the remote GitHub repository.
 
-In your project's folder, run:
+To see the available CLI commands, run:
+
+```bash
+sted --help
+```
+
+Then, in that project checkout, run:
 
 ```bash
 sted init
 ```
 
-This tells Stedra about the project and adds the instructions your coding agent follows. Commit the new files so your team gets them too.
+The Stedra server does not need to be running. Stedra uses Git branches and worktrees to keep each run isolated. Commit any new project instructions so your team gets them too.
 
 ## Build it in the app
 
