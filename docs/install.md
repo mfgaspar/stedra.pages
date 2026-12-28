@@ -45,6 +45,8 @@ Have more than one? Stedra uses the first that is ready, in this order. You can 
 
 Open a terminal in the extracted `sted` folder and run:
 
+The Windows release is not code-signed, and the macOS release is not signed or notarized yet. Start the server from a terminal with the command below instead of opening the executable directly.
+
 <!-- docs-os:macos,linux -->
 
 ```bash
